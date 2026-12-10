@@ -64,7 +64,7 @@ export default function Today() {
       <Group title="To deliver or collect" items={delivers} />
       <div className="flex flex-wrap gap-3">
         <button className="btn btn-primary !text-xl !min-h-14" onClick={() => ui.open({ kind: 'newOrder' })}>New order</button>
-        <button className="btn !text-xl !min-h-14" onClick={() => ui.go('dashboard')}>See everything</button>
+        {!db.settings.simpleMode && <button className="btn !text-xl !min-h-14" onClick={() => ui.go('dashboard')}>See everything</button>}
       </div>
     </div>
   );

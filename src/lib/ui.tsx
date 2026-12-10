@@ -24,6 +24,8 @@ export const PAGES = [
   { id: 'finances', label: 'Finances' }, { id: 'planner', label: 'Production Planner' }, { id: 'customers', label: 'Customers' },
   { id: 'suppliers', label: 'Suppliers' }, { id: 'reports', label: 'Reports' }, { id: 'settings', label: 'Settings' },
 ] as const;
+/** pages kept in Simple mode (Settings stays reachable from the gear so the mode can be switched off) */
+export const SIMPLE_PAGES: PageId[] = ['today', 'orders', 'finances'];
 export type PageId = (typeof PAGES)[number]['id'];
 
 export interface Toast { id: number; text: string; tone: 'ok' | 'warn' | 'info'; action?: { label: string; run: () => void } }

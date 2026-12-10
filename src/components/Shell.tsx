@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BarChart3, CheckSquare, CalendarDays, Cake, ClipboardList, Home, MoreHorizontal, Moon, Package, Plus, Receipt, Search as SearchIcon, Settings as Cog, Sun, Truck, Users, Wallet, X } from 'lucide-react';
 import { useStore } from '../lib/store/store';
-import { PAGES, useUI, type PageId } from '../lib/ui';
+import { PAGES, SIMPLE_PAGES, useUI, type PageId } from '../lib/ui';
 import { SearchBox } from './SearchBox';
 import { ConfirmDialog, Sheet } from './ui';
 import { OrderForm } from './OrderForm';
@@ -16,7 +16,7 @@ const ICONS: Record<PageId, React.ReactNode> = {
   today: <CheckSquare size={24} />, dashboard: <Home size={24} />, orders: <ClipboardList size={24} />, inventory: <Package size={24} />, finances: <Wallet size={24} />,
   planner: <CalendarDays size={24} />, customers: <Users size={24} />, suppliers: <Truck size={24} />, reports: <BarChart3 size={24} />, settings: <Cog size={24} />,
 };
-const MAIN: PageId[] = ['today', 'orders', 'inventory', 'finances'];
+const FULL_MAIN: PageId[] = ['today', 'orders', 'inventory', 'finances'];
 
 export function FontControl() {
   const ui = useUI();
@@ -43,6 +43,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const store = useStore();
   const { db } = store;
   const ui = useUI();
+  const simple = !!db.settings.simpleMode;
+  const MAIN = simple ? SIMPLE_PAGES : FULL_MAIN;
+  const pages = simple ? PAGES.filter((p) => SIMPLE_PAGES.includes(p.id)) : PAGES;
   const [more, setMore] = useState(false);
   const [add, setAdd] = useState(false);
   const reminded = useRef(false);
@@ -90,7 +93,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span className="w-10 h-10 rounded-xl bg-primary text-onprimary flex items-center justify-center"><Cake size={24} /></span>
           <span className="font-extrabold text-lg leading-tight">{db.settings.businessName}</span>
         </div>
-        <nav aria-label="Main" className="grid gap-1">{PAGES.map((p) => <NavBtn key={p.id} id={p.id} />)}</nav>
+        <nav aria-label="Main" className="grid gap-1">{pages.map((p) => <NavBtn key={p.id} id={p.id} />)}</nav>
         <div className="mt-auto"><p className="text-xs text-muted px-2">Works offline · saved on this device</p></div>
       </aside>
 
@@ -104,6 +107,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="hidden lg:block flex-1" />
           <button className="md:hidden btn !min-h-11 !min-w-11 !px-0" aria-label="Search" onClick={() => ui.setSearchOpen(!ui.searchOpen)}><SearchIcon size={22} /></button>
           <FontControl />
+          {simple && <button className="btn !min-h-11 !min-w-11 !px-0" aria-label="Settings" onClick={() => ui.go('settings')}><Cog size={22} /></button>}
           <ThemeToggle />
           <button className="hidden xl:inline-flex btn" onClick={() => ui.open({ kind: 'expense' })}><Receipt size={20} /> Add expense</button>
           <button className="hidden sm:inline-flex btn btn-primary" onClick={() => ui.open({ kind: 'newOrder' })}><Plus size={20} /> New order</button>
@@ -128,7 +132,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Phone bottom bar */}
-      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid pb-[env(safe-area-inset-bottom)]" style={{ gridTemplateColumns: `repeat(${MAIN.length + (simple ? 0 : 1)}, minmax(0, 1fr))` }}>
         {MAIN.map((id) => {
           const on = ui.page === id;
           return (
@@ -139,9 +143,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
           );
         })}
-        <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 min-h-16 py-1 text-xs font-bold" aria-haspopup="dialog">
+        {!simple && <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 min-h-16 py-1 text-xs font-bold" aria-haspopup="dialog">
           <span className={`rounded-full px-4 py-1 ${!MAIN.includes(ui.page) ? 'bg-primary text-onprimary' : ''}`}><MoreHorizontal size={24} /></span>More
-        </button>
+        </button>}
       </nav>
 
       {more && (

@@ -183,6 +183,8 @@ export interface Settings {
   units: string[];
   expenseCategories: string[];
   orderStatuses: StatusDef[];
+  /** simple mode: only Today, Orders and Finances are shown */
+  simpleMode?: boolean;
   labourRatePerHour: number;
   overheadPerCake: number;
   defaultMarkup: number;

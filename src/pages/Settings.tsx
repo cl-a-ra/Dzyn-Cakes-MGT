@@ -140,6 +140,14 @@ export default function Settings() {
   return (
     <div className="grid gap-4 max-w-3xl">
       <PageHeader title="Settings" />
+      <Card title="Simple mode">
+        <label className="flex items-center justify-between gap-3 min-h-14 text-lg font-semibold">
+          Show only Today, Orders and Finances
+          <input type="checkbox" className="w-8 h-8 accent-[var(--link)]" checked={!!s.simpleMode} onChange={(e) => set({ simpleMode: e.target.checked })} />
+        </label>
+        <p className="text-muted">Hides the other pages so there is less to look at. Nothing is deleted. {s.simpleMode ? 'To go back, untick this box (Settings is the gear at the top).' : 'You can switch it off here at any time.'}</p>
+      </Card>
+
       <Card title="Your bakery">
         <div className="grid sm:grid-cols-2 gap-3">
           <TextField label="Business name" value={s.businessName} onChange={(v) => set({ businessName: v })} />

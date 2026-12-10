@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { StoreProvider, useStore } from './lib/store/store';
-import { UIProvider, useUI } from './lib/ui';
+import { UIProvider, useUI, SIMPLE_PAGES } from './lib/ui';
 import { Shell } from './components/Shell';
 import { LockScreen } from './components/LockScreen';
 import Today from './pages/Today';
@@ -19,7 +19,9 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 
 function Page() {
-  const { page } = useUI();
+  const ui = useUI();
+  const { db } = useStore();
+  const page = db.settings.simpleMode && ui.page !== 'settings' && !SIMPLE_PAGES.includes(ui.page) ? 'today' : ui.page;
   switch (page) {
     case 'orders': return <Orders />;
     case 'inventory': return <Inventory />;
