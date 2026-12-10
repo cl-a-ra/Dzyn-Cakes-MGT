@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BarChart3, CalendarDays, Cake, ClipboardList, Home, MoreHorizontal, Moon, Package, Plus, Receipt, Search as SearchIcon, Settings as Cog, Sun, Truck, Users, Wallet, X } from 'lucide-react';
+import { BarChart3, CheckSquare, CalendarDays, Cake, ClipboardList, Home, MoreHorizontal, Moon, Package, Plus, Receipt, Search as SearchIcon, Settings as Cog, Sun, Truck, Users, Wallet, X } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { PAGES, useUI, type PageId } from '../lib/ui';
 import { SearchBox } from './SearchBox';
@@ -13,10 +13,10 @@ import { CustomerSheet } from './CustomerSheet';
 import { enabledReminders, pushReminders } from '../lib/reminders';
 
 const ICONS: Record<PageId, React.ReactNode> = {
-  dashboard: <Home size={24} />, orders: <ClipboardList size={24} />, inventory: <Package size={24} />, finances: <Wallet size={24} />,
+  today: <CheckSquare size={24} />, dashboard: <Home size={24} />, orders: <ClipboardList size={24} />, inventory: <Package size={24} />, finances: <Wallet size={24} />,
   planner: <CalendarDays size={24} />, customers: <Users size={24} />, suppliers: <Truck size={24} />, reports: <BarChart3 size={24} />, settings: <Cog size={24} />,
 };
-const MAIN: PageId[] = ['dashboard', 'orders', 'inventory', 'finances'];
+const MAIN: PageId[] = ['today', 'orders', 'inventory', 'finances'];
 
 export function FontControl() {
   const ui = useUI();
@@ -135,7 +135,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button key={id} onClick={() => ui.go(id)} aria-current={on ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-0.5 min-h-16 py-1 text-xs font-bold">
               <span className={`rounded-full px-4 py-1 ${on ? 'bg-primary text-onprimary' : ''}`}>{ICONS[id]}</span>
               {PAGES.find((p) => p.id === id)!.label}
-              {id === 'dashboard' && alerts > 0 && <span className="absolute top-1 right-[22%] bg-warnink text-bg rounded-full text-[10px] min-w-4 h-4 px-1 flex items-center justify-center">{alerts}</span>}
+              {id === 'today' && alerts > 0 && <span className="absolute top-1 right-[22%] bg-warnink text-bg rounded-full text-[10px] min-w-4 h-4 px-1 flex items-center justify-center">{alerts}</span>}
             </button>
           );
         })}

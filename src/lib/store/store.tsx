@@ -29,6 +29,7 @@ export interface Store {
   purgeTrash(trashId?: string): void;
   updateSettings(patch: Partial<DB['settings']>): void;
   log(text: string): void;
+  toggleTick(key: string): void;
   clearSample(): void;
   loadSample(): void;
   replaceAll(db: DB): void;
@@ -46,6 +47,7 @@ export const useStore = () => {
 export function normalise(raw: Partial<DB>): DB {
   const base = emptyDB();
   const db = { ...base, ...raw, settings: { ...defaultSettings(), ...(raw.settings || {}), notify: { ...defaultSettings().notify, ...(raw.settings?.notify || {}) } } } as DB;
+  db.ticks = db.ticks || [];
   db.orders = (db.orders || []).map((o) => ({ ...o, payments: o.payments || [] }));
   // statuses: old data/backups stored display names; map them to stable keys (unknown names become custom statuses)
   const trashed = (db.trash || []).filter((t) => t.kind === 'order').map((t) => t.data as Order);
@@ -100,6 +102,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const log = useCallback((text: string) => commit((d) => { d.activity = [{ id: uid('act'), at: new Date().toISOString(), text }, ...d.activity].slice(0, 80); }), [commit]);
+
+  const toggleTick = useCallback((key: string) => commit((d) => { d.ticks = d.ticks.includes(key) ? d.ticks.filter((k) => k !== key) : [...d.ticks, key].slice(-300); }), [commit]);
 
   const store = useMemo<Store>(() => {
     const ensureCustomer = (d: DB, o: Order) => {
@@ -264,7 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         });
       },
       updateSettings(patch) { commit((d) => { d.settings = { ...d.settings, ...patch }; }); },
-      log,
+      log, toggleTick,
       clearSample() {
         commit((d) => {
           const keep = <T extends { sample?: boolean }>(a: T[]) => a.filter((x) => !x.sample);
@@ -291,7 +295,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       },
       async snapshot() { await repo.saveSnapshot(ref.current); },
     };
-  }, [db, ready, commit, log]);
+  }, [db, ready, commit, log, toggleTick]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

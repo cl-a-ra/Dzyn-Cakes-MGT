@@ -191,4 +191,6 @@ export interface DB {
   documents: DocItem[];
   trash: TrashItem[];
   activity: Activity[];
+  /** ticked items on the Today checklist, as "taskId:date" */
+  ticks: string[];
 }

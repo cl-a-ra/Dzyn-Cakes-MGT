@@ -21,7 +21,7 @@ export const emptyDB = (): DB => ({
   version: 1,
   settings: defaultSettings(),
   orders: [], customers: [], inventory: [], recipes: [], expenses: [], suppliers: [],
-  equipment: [], todos: [], gallery: [], documents: [], trash: [], activity: [],
+  equipment: [], todos: [], gallery: [], documents: [], trash: [], activity: [], ticks: [],
 });
 
 /** Realistic SAMPLE data (clearly labelled, removable in Settings). Dates are relative to today. */

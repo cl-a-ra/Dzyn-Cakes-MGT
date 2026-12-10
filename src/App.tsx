@@ -7,6 +7,7 @@ import { StoreProvider, useStore } from './lib/store/store';
 import { UIProvider, useUI } from './lib/ui';
 import { Shell } from './components/Shell';
 import { LockScreen } from './components/LockScreen';
+import Today from './pages/Today';
 import Dashboard from './pages/Dashboard';
 import Orders from './pages/Orders';
 import Inventory from './pages/Inventory';
@@ -28,7 +29,8 @@ function Page() {
     case 'suppliers': return <Suppliers />;
     case 'reports': return <Reports />;
     case 'settings': return <Settings />;
-    default: return <Dashboard />;
+    case 'dashboard': return <Dashboard />;
+    default: return <Today />;
   }
 }
 

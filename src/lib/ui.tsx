@@ -20,7 +20,7 @@ export function applyPrefs(p: Prefs = readPrefs()) {
 }
 
 export const PAGES = [
-  { id: 'dashboard', label: 'Dashboard' }, { id: 'orders', label: 'Orders' }, { id: 'inventory', label: 'Inventory' },
+  { id: 'today', label: 'Today' }, { id: 'dashboard', label: 'Dashboard' }, { id: 'orders', label: 'Orders' }, { id: 'inventory', label: 'Inventory' },
   { id: 'finances', label: 'Finances' }, { id: 'planner', label: 'Production Planner' }, { id: 'customers', label: 'Customers' },
   { id: 'suppliers', label: 'Suppliers' }, { id: 'reports', label: 'Reports' }, { id: 'settings', label: 'Settings' },
 ] as const;
@@ -69,7 +69,7 @@ export const useUI = () => {
 const hashParts = () => location.hash.replace(/^#\/?/, '').split('/');
 const pageFromHash = (): PageId => {
   const h = hashParts()[0] as PageId;
-  return PAGES.some((p) => p.id === h) ? h : 'dashboard';
+  return PAGES.some((p) => p.id === h) ? h : 'today';
 };
 const subFromHash = () => hashParts()[1] || '';
 

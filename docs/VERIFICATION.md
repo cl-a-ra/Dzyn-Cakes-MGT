@@ -43,3 +43,7 @@ Screenshots: `docs/screenshots/p1-*.png`.
 - Installing the PWA on a real phone, real printers, iOS/Safari/Firefox, screen readers: not tested. Colour contrast was designed for (dark text on pastel pink, AA-range tokens) but not measured with a tool.
 - Dev server (`npm run dev`) logs a Vite HMR WebSocket error when another Vite instance already owns port 24678 (environment clash, not app code); use `DISABLE_HMR=true`. `PORT` env var now overrides the port.
 - The 404/500 console line from `/api/ai/parse-whatsapp` appears when the Gemini server is absent/unconfigured; it is expected.
+
+## Phase 2 (accessibility and growth features)
+Browser checks use Edge headless via Playwright (ALFIE browser unavailable); each item at 360 px and 1280 px, light and dark, screenshots `docs/screenshots/p2N-*.png`. Note: the dev server with `DISABLE_HMR=true` does not watch files; restart it after edits.
+- **P2-1 Today screen**: new first page `#/today` (default landing page and first phone tab): only today's bakes and deliveries (plus undone items from earlier days), 56 px tick boxes, 40 px heading, 24 px item text, ticks stored in `db.ticks` (persist across reload). Verified: lands on Today, tick persists after reload, no horizontal overflow in the four view modes. Not verified: tick state reset behaviour across midnight (keys include the date, so a new day starts clean by design).
