@@ -19,6 +19,7 @@ export function CustomerSheet({ id }: { id: string }) {
   const owed = live.reduce((s, o) => s + balance(o), 0);
   const current = orders.filter(isOpen);
   const previous = orders.filter((o) => !isOpen(o));
+  const payments = orders.flatMap((o) => o.payments.map((p) => ({ ...p, order: o }))).sort((a, b) => b.date.localeCompare(a.date));
   const dirty = form.name !== c.name || form.phone !== c.phone || form.address !== c.address || form.notes !== c.notes || (form.birthday || '') !== (c.birthday || '') || (form.favouriteFlavors || '') !== (c.favouriteFlavors || '');
 
   const Row = ({ o }: { o: (typeof orders)[number] }) => (
@@ -72,6 +73,25 @@ export function CustomerSheet({ id }: { id: string }) {
           <h3 className="font-bold mb-2">Current orders ({current.length})</h3>
           <ul className="grid gap-2">{current.map((o) => <Row key={o.id} o={o} />)}</ul>
           {current.length === 0 && <p className="text-muted">No current orders.</p>}
+        </div>
+        <div>
+          <h3 className="font-bold mb-2">Payment history ({payments.length})</h3>
+          {payments.length === 0 ? <p className="text-muted">No payments yet.</p> : (
+            <ul className="grid gap-2">
+              {payments.map((p) => (
+                <li key={p.id}>
+                  <button className="w-full text-left card !p-3 flex items-center justify-between gap-2" onClick={() => ui.open({ kind: 'order', id: p.order.id })}>
+                    <span>
+                      <span className="font-bold block">{niceDate(p.date, true)} · {p.note || 'Payment'}</span>
+                      <span className="text-sm text-muted">{p.order.productName} ({p.order.id})</span>
+                    </span>
+                    <b className="text-okink shrink-0 text-lg">{ugx(p.amount)}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {payments.length > 0 && <p className="mt-2 font-bold">Total paid: {ugx(payments.reduce((s, p) => s + p.amount, 0))}</p>}
         </div>
         <div>
           <h3 className="font-bold mb-2">Previous orders ({previous.length})</h3>
