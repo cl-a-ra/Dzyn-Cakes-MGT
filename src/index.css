@@ -96,7 +96,8 @@ main > *, main .card { min-width: 0; }
   .btn:hover { background: var(--surface-2); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary {
-    @apply bg-primary text-onprimary border-primary;
+    @apply bg-primary text-onprimary;
+    border-color: color-mix(in srgb, var(--primary) 70%, var(--on-primary));
     min-height: 3.25rem;
   }
   .btn-primary:hover { background: var(--primary-hover); }

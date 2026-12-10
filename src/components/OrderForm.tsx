@@ -8,7 +8,7 @@ import { parseOrder, orderFromParsed, type ParsedOrder } from '../lib/parser';
 import type { Order } from '../lib/types';
 
 export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; prefill?: Partial<Order>; whatsapp?: boolean }) {
-  const { db, addOrder, updateOrder, setStatus } = useStore();
+  const { db, addOrder, updateOrder } = useStore();
   const ui = useUI();
   const existing = editId ? db.orders.find((o) => o.id === editId) : undefined;
   const [o, setO] = useState<Partial<Order>>(() => existing || {
@@ -56,7 +56,6 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
     }
     const payments = deposit > 0 ? [{ id: `pay-${Date.now()}`, date: today(), amount: deposit, note: 'Deposit' }] : [];
     const created = addOrder({ ...(o as Order), customerName: o.customerName!.trim(), productName: o.productName!.trim(), payments, status: deposit > 0 ? 'Confirmed' : 'Pending' });
-    void setStatus;
     ui.toast(`Order saved. Webale nnyo, ${db.settings.ownerName}!`);
     ui.open({ kind: 'order', id: created.id });
   };

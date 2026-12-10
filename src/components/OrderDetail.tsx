@@ -24,7 +24,7 @@ export function OrderDetail({ id }: { id: string }) {
   };
   const pay = (n: number) => {
     if (!(n > 0)) return;
-    store.addPayment(o.id, Math.min(n, Math.max(bal, n)), n >= bal ? 'Balance' : 'Payment');
+    store.addPayment(o.id, n, n >= bal ? 'Balance' : 'Payment');
     setAmt('');
     ui.toast(n >= bal ? 'Fully paid. Webale nnyo! 🎉' : `Payment of ${ugx(n)} saved`);
   };

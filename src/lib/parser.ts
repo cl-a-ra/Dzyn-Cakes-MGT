@@ -82,9 +82,8 @@ function findTime(text: string): string {
   }
   const m24 = text.match(/\b(?:at|by)\s*([01]?\d|2[0-3]):([0-5]\d)\b/);
   if (m24) return `${m24[1].padStart(2, '0')}:${m24[2]}`;
-  if (/\bmorning\b/i.test(text)) return '09:00';
-  if (/\bafternoon\b/i.test(text)) return '14:00';
-  if (/\bevening\b/i.test(text)) return '17:00';
+  const part = text.toLowerCase().match(/\b(?:in the|this|tomorrow|by|on \w+)\s+(morning|afternoon|evening)\b/);
+  if (part) return part[1] === 'morning' ? '09:00' : part[1] === 'afternoon' ? '14:00' : '17:00';
   return '';
 }
 
@@ -105,9 +104,9 @@ export function parseOrderOffline(raw: string, db?: DB): ParsedOrder {
   // name
   let name = '';
   const nameRes = [
-    /(?:my name is|name\s*[:\-]|this is|i am|i'm|im|it's|its)\s+([A-Z][A-Za-z'.]+(?:\s+[A-Z][A-Za-z'.]+){0,2})/,
+    /(?:my name is|name\s*[:\-]|this is|i am|i'm|im|it's|its)\s+((?:(?:Dr|Mr|Mrs|Ms)\.?\s+)?[A-Z][A-Za-z']+(?:\s+[A-Z][A-Za-z']+){0,2})/,
     /(?:^|\n)\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s*(?:here|speaking)/,
-    /(?:from|for)\s+(?:mr\.?|mrs\.?|ms\.?|dr\.?)?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*(?:\.|,|$)/m,
+    /(?:from|for)\s+((?:(?:Dr|Mr|Mrs|Ms)\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*(?:\.|,|$)/m,
     /(?:^|\n)\s*(?:name|customer)\s*:\s*(.+)/i,
   ];
   for (const re of nameRes) {
@@ -151,7 +150,10 @@ export function parseOrderOffline(raw: string, db?: DB): ParsedOrder {
   // quantity
   let quantity = 1;
   const qm = lower.match(/\b(\d+)\s*(?:x\s*)?(?:cakes?|boxes|cupcakes|pieces|pcs)\b/) || lower.match(/\b(?:x|qty|quantity)\s*[:=]?\s*(\d+)\b/);
-  if (qm && +qm[1] > 0 && +qm[1] < 500 && !(/cupcakes/.test(qm[0]) && +qm[1] >= 12 && !box)) quantity = +qm[1];
+  if (qm && +qm[1] > 0 && +qm[1] < 500) {
+    if (/cupcakes/.test(qm[0]) && +qm[1] >= 12) { quantity = Math.max(1, Math.round(+qm[1] / 12)); if (!size) size = 'Box of 12'; }
+    else quantity = +qm[1];
+  }
   const wordQty = lower.match(/\b(two|three|four|five|six)\s+(?:cakes|boxes)/);
   if (wordQty) quantity = ['', '', 'two', 'three', 'four', 'five', 'six'].indexOf(wordQty[1]);
 
@@ -168,7 +170,7 @@ export function parseOrderOffline(raw: string, db?: DB): ParsedOrder {
 
   // money
   let total = 0, deposit = 0;
-  const moneyRe = /(?:ugx|ush|shs?\.?|sh)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|million)?\s*(?:ugx|ush|shs|\/=|=)?/gi;
+  const moneyRe = /(?:ugx|ush|shs?\.?|sh)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|million)?(?![a-z])\s*(?:ugx|ush|shs|\/=|=)?/gi;
   const items: { amt: number; before: string; hasMark: boolean; idx: number }[] = [];
   let mm: RegExpExecArray | null;
   while ((mm = moneyRe.exec(text))) {
@@ -176,7 +178,7 @@ export function parseOrderOffline(raw: string, db?: DB): ParsedOrder {
     const amt = parseAmount(`${mm[1]}${mm[2] || ''}`);
     const hasMark = /ugx|ush|shs?|\/=|k\b|m\b|million/i.test(full) || amt >= 5000;
     const digits = mm[1].replace(/,/g, '');
-    if (phone && phone.replace(/\D/g, '').includes(digits) && digits.length >= 6) continue;
+    if (digits.length >= 9 || (phone && phone.replace(/\D/g, '').includes(digits) && digits.length >= 6)) continue;
     if (!hasMark || amt < 1000) continue;
     items.push({ amt, before: lower.slice(Math.max(0, mm.index - 28), mm.index), hasMark, idx: mm.index });
   }

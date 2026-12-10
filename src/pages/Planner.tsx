@@ -5,7 +5,7 @@ import { useUI } from '../lib/ui';
 import { Empty, PageHeader, Tabs } from '../components/ui';
 import { buildTasks, googleCalendarLink, toICS, type PlanTask } from '../lib/calendar';
 import { stockNeeds } from '../lib/calc';
-import { addDays, downloadFile, longDate, niceDate, parseISO, toISO, today, uid } from '../lib/format';
+import { downloadFile, longDate, niceDate, toISO, today, uid } from '../lib/format';
 import { enabledReminders } from '../lib/reminders';
 
 type Tab = 'plan' | 'calendar' | 'todo';
@@ -161,5 +161,3 @@ function Todos() {
     </div>
   );
 }
-
-void addDays; void parseISO;

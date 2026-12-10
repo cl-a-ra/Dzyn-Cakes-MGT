@@ -1,6 +1,6 @@
 import type { DB } from './types';
 import { balance, isOverdue, lowStock, recipeCost, finance, inPeriod } from './calc';
-import { monthKey, today, ugx, monthName } from './format';
+import { monthKey, ugx, monthName } from './format';
 
 export interface Insight { text: string; tone: 'ok' | 'warn' | 'info' }
 
@@ -88,5 +88,3 @@ export function localInsights(db: DB): Insight[] {
 export function topIngredientsByCost(db: DB) {
   return [...db.inventory].sort((a, b) => b.unitCost - a.unitCost).slice(0, 6);
 }
-
-export const _today = today;

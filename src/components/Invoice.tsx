@@ -1,10 +1,11 @@
-import { Printer, Share2 } from 'lucide-react';
+import { FolderDown, Printer, Share2 } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
+import { repo } from '../lib/store/localRepository';
 import { Sheet } from './ui';
 import { balance, paid } from '../lib/calc';
-import { longDate, ugx } from '../lib/format';
-import { waLink } from '../lib/receipt';
+import { longDate, today, ugx, uid } from '../lib/format';
+import { receiptText, waLink } from '../lib/receipt';
 import type { Order, Settings } from '../lib/types';
 
 /** Printable invoice / receipt. Plain black-on-white so it prints and saves to PDF cleanly. */
@@ -68,7 +69,8 @@ export function InvoiceDoc({ o, s }: { o: Order; s: Settings }) {
 }
 
 export function InvoiceSheet({ id }: { id: string }) {
-  const { db } = useStore();
+  const store = useStore();
+  const { db } = store;
   const ui = useUI();
   const o = db.orders.find((x) => x.id === id);
   if (!o) return null;
@@ -77,6 +79,13 @@ export function InvoiceSheet({ id }: { id: string }) {
       footer={<>
         <button className="btn btn-primary flex-1" onClick={() => ui.print(<InvoiceDoc o={o} s={db.settings} />)}><Printer size={20} /> Print / Save as PDF</button>
         <a className="btn flex-1" href={waLink(o, db.settings)} target="_blank" rel="noreferrer"><Share2 size={20} /> Send on WhatsApp</a>
+        <button className="btn flex-1" onClick={async () => {
+          const text = receiptText(o, db.settings).replace(/\*/g, '');
+          const docId = uid('doc');
+          await repo.putBlob(docId, new Blob([text], { type: 'text/plain' }));
+          store.upsert('documents', { id: docId, title: `${balance(o) === 0 ? 'Receipt' : 'Invoice'} ${o.id} - ${o.customerName}.txt`, kind: balance(o) === 0 ? 'Receipt' : 'Invoice', mime: 'text/plain', date: today(), size: text.length });
+          ui.toast('Saved in Finances → Documents');
+        }}><FolderDown size={20} /> Save to documents</button>
       </>}>
       <InvoiceDoc o={o} s={db.settings} />
     </Sheet>
