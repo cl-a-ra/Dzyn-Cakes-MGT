@@ -7,6 +7,7 @@ import { finance, recipeCost } from '../lib/calc';
 import { categoryStats, localInsights, monthlyOrderCounts, monthlyRevenue, productStats, topIngredientsByCost } from '../lib/insights';
 import { monthName, today, ugx } from '../lib/format';
 import type { DB } from '../lib/types';
+import { MonthlySummaryCard } from '../components/MonthlySummary';
 
 function Bars({ rows, fmt }: { rows: { label: string; value: number }[]; fmt: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
@@ -83,6 +84,7 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title="Reports" sub="How your bakery is doing, in plain words" actions={<button className="btn" onClick={printIt}><Printer size={20} /> Print / Save PDF</button>} />
+      <MonthlySummaryCard />
       <section className="card mb-4">
         <h2 className="font-extrabold text-lg mb-2">What stands out</h2>
         <ul className="grid gap-2">
