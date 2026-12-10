@@ -139,6 +139,7 @@ function RecipeForm({ recipe, onClose }: { recipe: Recipe; onClose: () => void }
   const [r, setR] = useState<Recipe>(recipe);
   const exists = db.recipes.some((x) => x.id === recipe.id);
   const c = recipeCost(r, db.inventory, db.settings);
+  const listed = db.priceList.filter((p) => p.product.toLowerCase() === r.name.trim().toLowerCase() && p.price > 0);
   const setLine = (i: number, patch: Partial<Recipe['lines'][number]>) => setR({ ...r, lines: r.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
 
   return (
@@ -184,6 +185,14 @@ function RecipeForm({ recipe, onClose }: { recipe: Recipe; onClose: () => void }
           <div className="flex justify-between items-center gap-2"><span>Suggested price (+{c.markup}%)</span><b>{ugx(c.suggested)}</b></div>
           <button className="btn btn-sm justify-self-start" onClick={() => setR({ ...r, sellingPrice: c.suggested })}>Use suggested price</button>
         </div>
+        {listed.length > 0 && (
+          <div className="card grid gap-1">
+            <div className="label">Your price list for this cake (cost {ugx(c.total)})</div>
+            {listed.map((p) => (
+              <div key={p.id} className={`flex justify-between gap-2 font-semibold ${p.price - c.total >= 0 ? 'text-okink' : 'text-warnink'}`}><span>{[p.size, p.flavor].filter(Boolean).join(' · ') || 'Any size and flavour'}</span><span>{ugx(p.price)} → {p.price - c.total >= 0 ? 'profit' : 'loss'} {ugx(Math.abs(p.price - c.total))}</span></div>
+            ))}
+          </div>
+        )}
         <NumberField label="Your selling price (UGX)" value={r.sellingPrice} onChange={(v) => setR({ ...r, sellingPrice: v })} />
         <div className={`rounded-2xl p-3 font-extrabold text-lg ${c.margin < 20 ? 'bg-warn text-warnink' : 'bg-ok text-okink'}`}>
           Profit per cake: {ugx(c.profit)} · Margin {Math.round(c.margin)}%

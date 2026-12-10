@@ -53,6 +53,17 @@ export interface Order extends Owned {
   createdAt: string;
 }
 
+export interface PriceItem extends Owned {
+  id: string;
+  product: string;
+  /** empty = any size */
+  size: string;
+  /** empty = any flavour */
+  flavor: string;
+  /** UGX for one cake / box */
+  price: number;
+}
+
 export interface Customer extends Owned {
   id: string;
   name: string;
@@ -193,4 +204,5 @@ export interface DB {
   activity: Activity[];
   /** ticked items on the Today checklist, as "taskId:date" */
   ticks: string[];
+  priceList: PriceItem[];
 }

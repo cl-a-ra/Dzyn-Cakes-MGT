@@ -33,6 +33,25 @@ export function findRecipe(db: DB, o: Pick<Order, 'recipeId' | 'productName'>) {
   return db.recipes.find((r) => r.name.toLowerCase() === n);
 }
 
+/** price-list lookup: product must match; size/flavour entries beat "any" entries. Returns the price of ONE cake. */
+export function findPrice(db: DB, o: { productName?: string; size?: string; flavor?: string }) {
+  const norm = (s?: string) => (s || '').trim().toLowerCase();
+  const prod = norm(o.productName);
+  if (!prod) return undefined;
+  let best: { score: number; price: number } | undefined;
+  for (const p of db.priceList) {
+    if (norm(p.product) !== prod || !(p.price > 0)) continue;
+    let score = 0;
+    for (const [want, have] of [[norm(o.size), norm(p.size)], [norm(o.flavor), norm(p.flavor)]]) {
+      if (!have) continue;
+      if (want && (want.includes(have) || have.includes(want))) score += 2;
+      else score = -100;
+    }
+    if (score >= 0 && (!best || score > best.score)) best = { score, price: p.price };
+  }
+  return best?.price;
+}
+
 export type Period = 'month' | 'lastMonth' | 'all';
 export function inPeriod(date: string, p: Period) {
   if (p === 'all') return true;

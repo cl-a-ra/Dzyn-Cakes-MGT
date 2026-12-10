@@ -10,6 +10,7 @@ import { repo } from '../lib/store/localRepository';
 import type { SnapshotInfo } from '../lib/store/repository';
 import type { DB, Settings as S, StatusDef } from '../lib/types';
 import { defaultStatuses, slugKey, statusName } from '../lib/status';
+import { PriceListEditor } from '../components/PriceListEditor';
 import { FontControl } from '../components/Shell';
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -156,6 +157,8 @@ export default function Settings() {
         <div className="flex flex-wrap gap-3 items-center"><span className="font-semibold">Text size:</span><FontControl /></div>
         <p className="text-muted">This sentence shows how big the writing is. Tap A+ if it is too small.</p>
       </Card>
+
+      <Card title="Cake price list"><PriceListEditor /></Card>
 
       <Card title="Costing & pricing">
         <div className="grid sm:grid-cols-3 gap-3">

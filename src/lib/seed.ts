@@ -21,7 +21,7 @@ export const emptyDB = (): DB => ({
   version: 1,
   settings: defaultSettings(),
   orders: [], customers: [], inventory: [], recipes: [], expenses: [], suppliers: [],
-  equipment: [], todos: [], gallery: [], documents: [], trash: [], activity: [], ticks: [],
+  equipment: [], todos: [], gallery: [], documents: [], trash: [], activity: [], ticks: [], priceList: [],
 });
 
 /** Realistic SAMPLE data (clearly labelled, removable in Settings). Dates are relative to today. */
@@ -96,6 +96,13 @@ export function seedDB(): DB {
   ];
   // Delivered sample orders already used their stock.
   db.orders.forEach((x) => { if (x.status === 'delivered' || x.status === 'preparing') x.stockDeducted = true; });
+
+  db.priceList = [
+    { id: 'prc-1', product: 'Birthday cake (2 kg)', size: '', flavor: '', price: 120000, ...S },
+    { id: 'prc-2', product: 'Birthday cake (2 kg)', size: '', flavor: 'Chocolate', price: 130000, ...S },
+    { id: 'prc-3', product: 'Cupcakes (box of 12)', size: '', flavor: '', price: 36000, ...S },
+    { id: 'prc-4', product: 'Wedding cake (3 tier)', size: '3 tier', flavor: '', price: 650000, ...S },
+  ];
 
   db.expenses = [
     { id: 'exp-1', date: d(-1), category: 'Ingredients', description: 'Flour and sugar (Owino)', amount: 98000, supplierId: 'sup-1', ...S },

@@ -6,7 +6,7 @@ import { findRecipe } from '../calc';
 import { today, uid } from '../format';
 import { migrateStatuses, S_CANCELLED, S_PREPARING, statusName } from '../status';
 
-type Collection = 'orders' | 'customers' | 'inventory' | 'recipes' | 'expenses' | 'suppliers' | 'equipment' | 'todos' | 'gallery' | 'documents';
+type Collection = 'orders' | 'customers' | 'inventory' | 'recipes' | 'expenses' | 'suppliers' | 'equipment' | 'todos' | 'gallery' | 'documents' | 'priceList';
 const KIND_TO_KEY: Record<TrashKind, Collection> = {
   order: 'orders', customer: 'customers', inventory: 'inventory', recipe: 'recipes', expense: 'expenses',
   supplier: 'suppliers', equipment: 'equipment', gallery: 'gallery', document: 'documents',
@@ -48,6 +48,7 @@ export function normalise(raw: Partial<DB>): DB {
   const base = emptyDB();
   const db = { ...base, ...raw, settings: { ...defaultSettings(), ...(raw.settings || {}), notify: { ...defaultSettings().notify, ...(raw.settings?.notify || {}) } } } as DB;
   db.ticks = db.ticks || [];
+  db.priceList = db.priceList || [];
   db.orders = (db.orders || []).map((o) => ({ ...o, payments: o.payments || [] }));
   // statuses: old data/backups stored display names; map them to stable keys (unknown names become custom statuses)
   const trashed = (db.trash || []).filter((t) => t.kind === 'order').map((t) => t.data as Order);
@@ -273,14 +274,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         commit((d) => {
           const keep = <T extends { sample?: boolean }>(a: T[]) => a.filter((x) => !x.sample);
           d.orders = keep(d.orders); d.customers = keep(d.customers); d.inventory = keep(d.inventory); d.recipes = keep(d.recipes);
-          d.expenses = keep(d.expenses); d.suppliers = keep(d.suppliers); d.equipment = keep(d.equipment); d.todos = keep(d.todos);
+          d.expenses = keep(d.expenses); d.suppliers = keep(d.suppliers); d.equipment = keep(d.equipment); d.todos = keep(d.todos); d.priceList = keep(d.priceList);
           d.activity = [];
         });
       },
       loadSample() {
         const s = seedDB();
         commit((d) => {
-          const keys: Collection[] = ['orders', 'customers', 'inventory', 'recipes', 'expenses', 'suppliers', 'equipment', 'todos'];
+          const keys: Collection[] = ['orders', 'customers', 'inventory', 'recipes', 'expenses', 'suppliers', 'equipment', 'todos', 'priceList'];
           for (const k of keys) {
             const have = new Set((d[k] as { id: string }[]).map((x) => x.id));
             (d[k] as { id: string }[]).push(...(s[k] as { id: string }[]).filter((x) => !have.has(x.id)));

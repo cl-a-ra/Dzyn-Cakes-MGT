@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardPaste, Sparkles } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
@@ -6,6 +6,7 @@ import { Field, NumberField, SelectField, Sheet, TextField } from './ui';
 import { addDays, today, ugx } from '../lib/format';
 import { parseOrder, orderFromParsed, type ParsedOrder } from '../lib/parser';
 import type { Order } from '../lib/types';
+import { findPrice } from '../lib/calc';
 
 export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; prefill?: Partial<Order>; whatsapp?: boolean }) {
   const { db, addOrder, updateOrder } = useStore();
@@ -20,6 +21,12 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
   const [showWa, setShowWa] = useState(!!whatsapp);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  // price list fills the total until the user types a total themselves
+  const [priceTouched, setPriceTouched] = useState(!!existing);
+  const unit = findPrice(db, o);
+  useEffect(() => {
+    if (!priceTouched && unit) setO((p) => ({ ...p, totalPrice: unit * (p.quantity || 1) }));
+  }, [unit, o.quantity, priceTouched]);
   const set = <K extends keyof Order>(k: K, v: Order[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const pickCustomer = (name: string) => {
@@ -40,6 +47,7 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
     const f = orderFromParsed(p, db);
     setO((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(f).filter(([k, v]) => k !== 'payments' && v !== '' && v !== undefined && v !== 0)) }));
     if (p.depositPaid) setDeposit(p.depositPaid);
+    if (f.totalPrice) setPriceTouched(true);
     if (!o.customization && !p.customization) set('customization', wa.slice(0, 200));
     setNote(`${p.source === 'gemini' ? 'Filled with AI' : 'Filled from your message (works offline)'}${p.missing.length ? ` - please check: ${p.missing.join(', ')}` : ' - please check the details'}.`);
     setBusy(false);
@@ -96,7 +104,7 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
         <TextField label="Time" type="time" value={o.deliveryTime || ''} onChange={(v) => set('deliveryTime', v)} />
         <SelectField label="Delivery or collection" value={o.fulfilment || 'Delivery'} onChange={(v) => set('fulfilment', v as Order['fulfilment'])} options={['Delivery', 'Collection']} />
         <TextField label="Address (for delivery)" value={o.address || ''} onChange={(v) => set('address', v)} />
-        <NumberField label="Total price (UGX)" value={o.totalPrice || 0} onChange={(v) => set('totalPrice', v)} />
+        <NumberField label="Total price (UGX)" value={o.totalPrice || 0} onChange={(v) => { setPriceTouched(true); set('totalPrice', v); }} hint={unit ? (priceTouched ? `Price list says ${ugx(unit)} each (${ugx(unit * (o.quantity || 1))} in total).` : `From your price list: ${ugx(unit)} each. You can change it.`) : undefined} />
         {!existing && <NumberField label="Deposit paid (UGX)" value={deposit} onChange={setDeposit} />}
         {!existing && (
           <p className="sm:col-span-2 text-lg font-bold bg-surface2 rounded-xl p-3">
