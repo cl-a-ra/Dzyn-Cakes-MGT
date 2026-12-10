@@ -1,6 +1,6 @@
 {
-  "name": "Dzyn Cakes - Bakery & Order Manager",
-  "description": "Bakery management app for Dzyn Cakes in Uganda with orders, inventory, recipe costing, finance tracking, and Gemini intelligence.",
+  "name": "DZYN CAKES MGT - Bakery & Order Manager",
+  "description": "DZYN CAKES MGT: bakery management app for Uganda with orders, inventory, recipe costing, finance tracking, and Gemini intelligence.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

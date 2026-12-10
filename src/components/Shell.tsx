@@ -1,3 +1,4 @@
+import { APP_NAME } from '../lib/brand';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BarChart3, CheckSquare, CalendarDays, Cake, ClipboardList, Home, MoreHorizontal, Moon, Package, Plus, Receipt, Search as SearchIcon, Settings as Cog, Sun, Truck, Users, Wallet, X } from 'lucide-react';
@@ -91,7 +92,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-line bg-surface p-4 gap-1 sticky top-0 h-dvh overflow-y-auto">
         <div className="flex items-center gap-2 px-2 pb-4">
           <span className="w-10 h-10 rounded-xl bg-primary text-onprimary flex items-center justify-center"><Cake size={24} /></span>
-          <span className="font-extrabold text-lg leading-tight">{db.settings.businessName}</span>
+          <span className="font-extrabold text-lg leading-tight">{APP_NAME}</span>
         </div>
         <nav aria-label="Main" className="grid gap-1">{pages.map((p) => <NavBtn key={p.id} id={p.id} />)}</nav>
         <div className="mt-auto"><p className="text-xs text-muted px-2">Works offline · saved on this device</p></div>
@@ -101,7 +102,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 bg-bg/95 backdrop-blur border-b border-line px-3 py-2 flex items-center gap-2">
           <div className="lg:hidden flex items-center gap-2 mr-auto min-w-0">
             <span className="w-9 h-9 rounded-xl bg-primary text-onprimary flex items-center justify-center shrink-0"><Cake size={20} /></span>
-            <span className="font-extrabold truncate hidden min-[420px]:inline">{db.settings.businessName}</span>
+            <span className="font-extrabold truncate hidden min-[420px]:inline">{APP_NAME}</span>
           </div>
           <div className="hidden md:block flex-1 max-w-xl"><SearchBox /></div>
           <div className="hidden lg:block flex-1" />

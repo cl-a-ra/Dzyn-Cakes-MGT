@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Customer, DB, Expense, InventoryItem, Order, OrderStatus, TrashKind } from '../types';
 import { repo } from './localRepository';
@@ -47,6 +48,8 @@ export const useStore = () => {
 export function normalise(raw: Partial<DB>): DB {
   const base = emptyDB();
   const db = { ...base, ...raw, settings: { ...defaultSettings(), ...(raw.settings || {}), notify: { ...defaultSettings().notify, ...(raw.settings?.notify || {}) } } } as DB;
+  // the old built-in default business name becomes the new product name (any other name the user set is kept)
+  if (db.settings.businessName === 'Dzyn Cakes') db.settings.businessName = APP_NAME;
   db.ticks = db.ticks || [];
   db.priceList = db.priceList || [];
   db.orders = (db.orders || []).map((o) => ({ ...o, payments: o.payments || [] }));

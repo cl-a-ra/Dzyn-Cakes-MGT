@@ -1,6 +1,6 @@
 # DZYN CAKES MGT
 
-A bakery manager built for **Dzyn Cakes** (Kampala, Uganda). It is made for the baker herself, not for customers: big buttons, large readable text, a soft pink and white flat design, dark mode, and everything in UGX.
+A bakery manager built for **DZYN CAKES MGT** (Kampala, Uganda). It is made for the baker herself, not for customers: big buttons, large readable text, a soft pink and white flat design, dark mode, and everything in UGX.
 
 **Live app:** _Vercel link coming (see "Deploy" below)_
 

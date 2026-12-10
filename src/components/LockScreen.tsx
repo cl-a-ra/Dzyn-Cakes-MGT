@@ -1,3 +1,4 @@
+import { APP_NAME } from '../lib/brand';
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useStore } from '../lib/store/store';
@@ -16,7 +17,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
     <div className="min-h-dvh flex items-center justify-center p-6 bg-bg">
       <form onSubmit={submit} className="card w-full max-w-sm text-center grid gap-4">
         <div className="mx-auto w-16 h-16 rounded-full bg-primary text-onprimary flex items-center justify-center"><Lock size={30} /></div>
-        <h1 className="text-2xl font-extrabold">{db.settings.businessName}</h1>
+        <h1 className="text-2xl font-extrabold">{APP_NAME}</h1>
         <p className="text-muted">Type your PIN to open the app</p>
         <input className="input text-center text-2xl tracking-[0.5em]" type="password" inputMode="numeric" autoComplete="off" autoFocus aria-label="PIN" value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 8)); setBad(false); }} />
         {bad && <p role="alert" className="font-semibold text-warnink">That PIN is not right. Try again.</p>}

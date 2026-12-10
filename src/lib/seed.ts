@@ -1,9 +1,10 @@
+import { APP_NAME } from './brand';
 import type { DB, Order, Settings } from './types';
 import { defaultStatuses } from './status';
 import { addDays, today, toISO } from './format';
 
 export const defaultSettings = (): Settings => ({
-  businessName: 'Dzyn Cakes',
+  businessName: APP_NAME,
   ownerName: 'Mama',
   phone: '+256 700 000 000',
   address: 'Kampala, Uganda',

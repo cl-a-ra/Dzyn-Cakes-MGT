@@ -1,5 +1,5 @@
-/* Dzyn Cakes service worker: offline-first app shell. All data lives in IndexedDB on the device. */
-const VERSION = 'dzyn-v1';
+/* DZYN CAKES MGT service worker: offline-first app shell. All data lives in IndexedDB on the device. */
+const VERSION = 'dzyn-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

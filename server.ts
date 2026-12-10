@@ -21,7 +21,7 @@ app.post('/api/ai/insights', async (req, res) => {
       return res.status(500).json({ error: 'Gemini API key not configured' });
     }
     const { orders, inventory, finances, recipes } = req.body;
-    const prompt = `You are a helpful business advisor for "Dzyn Cakes", a bakery in Kampala, Uganda, run by an older baker (Mom). 
+    const prompt = `You are a helpful business advisor for "DZYN CAKES MGT", a bakery in Kampala, Uganda, run by an older baker (Mom). 
 Analyze this bakery data in Ugandan Shillings (UGX):
 - Orders: ${JSON.stringify(orders)}
 - Inventory: ${JSON.stringify(inventory)}
@@ -95,7 +95,7 @@ app.post('/api/ai/recipe-cost', async (req, res) => {
       return res.status(500).json({ error: 'Gemini API key not configured' });
     }
     const { recipeName, ingredients, laborMinutes, overheadUGX } = req.body;
-    const prompt = `Calculate the total cost, suggested retail price (with 50% markup), and profit margin for this Ugandan bakery recipe at Dzyn Cakes:
+    const prompt = `Calculate the total cost, suggested retail price (with 50% markup), and profit margin for this Ugandan bakery recipe at DZYN CAKES MGT:
 Recipe: ${recipeName}
 Ingredients & Costs: ${JSON.stringify(ingredients)}
 Labor minutes: ${laborMinutes} (at 5000 UGX/hour labor rate)
@@ -143,7 +143,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Dzyn Cakes server running at http://localhost:${port}`);
+    console.log(`DZYN CAKES MGT server running at http://localhost:${port}`);
   });
 }
 

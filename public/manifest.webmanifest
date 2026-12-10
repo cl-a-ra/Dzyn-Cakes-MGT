@@ -1,7 +1,7 @@
 {
-  "name": "Dzyn Cakes - Bakery & Order Manager",
-  "short_name": "Dzyn Cakes",
-  "description": "Orders, stock, money and planning for Dzyn Cakes. Works offline.",
+  "name": "DZYN CAKES MGT - Bakery & Order Manager",
+  "short_name": "DZYN CAKES MGT",
+  "description": "Orders, stock, money and planning for DZYN CAKES MGT. Works offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

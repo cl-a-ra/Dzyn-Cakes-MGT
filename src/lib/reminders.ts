@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand';
 import type { DB } from './types';
 import { addDays, niceDate, today, ugx } from './format';
 import { daysToBirthday } from './messages';
@@ -63,8 +64,8 @@ export async function pushReminders(db: DB) {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
   for (const r of fresh) {
     const opts: NotificationOptions = { body: r.detail, tag: r.id, icon: '/icon-192.png' };
-    if (reg) await reg.showNotification(r.title, opts);
-    else new Notification(r.title, opts);
+    if (reg) await reg.showNotification(`${APP_NAME}: ${r.title}`, opts);
+    else new Notification(`${APP_NAME}: ${r.title}`, opts);
     seen.add(r.id);
   }
   localStorage.setItem(key, JSON.stringify([...seen]));

@@ -110,7 +110,7 @@ export default function Settings() {
       delete data._files;
       store.replaceAll(normalise(data));
       ui.toast('Backup restored 🎉');
-    } catch { ui.toast('That file does not look like a Dzyn Cakes backup.', { tone: 'warn' }); }
+    } catch { ui.toast('That file does not look like a DZYN CAKES MGT backup.', { tone: 'warn' }); }
   };
   const restoreSnap = async (id: string) => {
     if (!(await ui.confirm({ title: 'Go back to this saved copy?', body: `Saved ${new Date(id).toLocaleString('en-GB')}. Your current data will be replaced (a new safety copy is kept).`, yes: 'Yes, go back' }))) return;
