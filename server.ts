@@ -28,7 +28,7 @@ Analyze this bakery data in Ugandan Shillings (UGX):
 - Finances: ${JSON.stringify(finances)}
 - Recipes: ${JSON.stringify(recipes)}
 
-Provide 4 short, warm, encouraging, and actionable business insights for Mom in plain English with local Ugandan warmth (e.g. using greetings like "E Ku wummire", mentioning UGX currency, low stock alerts, top selling cakes, unpaid balances). 
+Provide 4 short, warm, encouraging, and actionable business insights for Mom in plain English in English only, mentioning UGX currency, low stock alerts, top selling cakes, unpaid balances). 
 Return valid JSON in this format:
 {
   "insights": [
