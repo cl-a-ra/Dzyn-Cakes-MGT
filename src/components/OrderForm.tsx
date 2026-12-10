@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ClipboardPaste, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, ClipboardPaste, Mic, Sparkles, Square } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
 import { Field, NumberField, SelectField, Sheet, TextField } from './ui';
@@ -7,6 +7,8 @@ import { addDays, today, ugx } from '../lib/format';
 import { parseOrder, orderFromParsed, type ParsedOrder } from '../lib/parser';
 import type { Order } from '../lib/types';
 import { findPrice } from '../lib/calc';
+import { startDictation, voiceSupported } from '../lib/voice';
+import { OCR_DOWNLOAD_MB, ocrConsented, ocrSupported, readImageText, rememberOcrConsent } from '../lib/ocr';
 
 export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; prefill?: Partial<Order>; whatsapp?: boolean }) {
   const { db, addOrder, updateOrder } = useStore();
@@ -27,6 +29,40 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
   useEffect(() => {
     if (!priceTouched && unit) setO((p) => ({ ...p, totalPrice: unit * (p.quantity || 1) }));
   }, [unit, o.quantity, priceTouched]);
+  // voice dictation and optional screenshot reading both just put text in the WhatsApp box
+  const [listening, setListening] = useState(false);
+  const stopVoice = useRef<(() => void) | null>(null);
+  const [ocrMsg, setOcrMsg] = useState('');
+  const imgRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => stopVoice.current?.(), []);
+  const toggleVoice = () => {
+    if (listening) { stopVoice.current?.(); return; }
+    const base = wa.trim();
+    setListening(true);
+    stopVoice.current = startDictation(
+      (text) => setWa(base ? base + ' ' + text : text),
+      (err) => { setListening(false); stopVoice.current = null; if (err && err !== 'no-speech' && err !== 'aborted') ui.toast(err === 'not-allowed' ? 'Microphone is not allowed. Allow it in the browser, or type the message instead.' : 'Voice did not work just now. Please type the message instead.', { tone: 'warn' }); },
+    );
+  };
+  const pickImage = async () => {
+    if (!ocrConsented()) {
+      const yes = await ui.confirm({ title: 'Read text from a screenshot?', body: `This needs a one-time download of about ${OCR_DOWNLOAD_MB} MB over the internet (it is kept on this device afterwards). The picture is read on your phone and is not uploaded. Download now?`, yes: `Yes, download ~${OCR_DOWNLOAD_MB} MB` });
+      if (!yes) return;
+    }
+    imgRef.current?.click();
+  };
+  const readShot = async (file: File) => {
+    setOcrMsg('Starting… the first time this downloads the reader.');
+    try {
+      const text = await readImageText(file, (pct, stage) => setOcrMsg(`${stage.charAt(0).toUpperCase() + stage.slice(1)}… ${pct}%`));
+      rememberOcrConsent();
+      if (!text) { setOcrMsg('No text found in that picture. Try a clearer screenshot, or type the message.'); return; }
+      setWa((prev) => (prev.trim() ? prev.trim() + '\n' : '') + text);
+      setOcrMsg('Text added. Please check it, then tap "Fill the form for me".');
+    } catch {
+      setOcrMsg('Could not read the picture (are you online?). Please paste or type the message instead.');
+    }
+  };
   const set = <K extends keyof Order>(k: K, v: Order[K]) => setO((p) => ({ ...p, [k]: v }));
 
   const pickCustomer = (name: string) => {
@@ -84,6 +120,15 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
                 <Field label="Paste the customer's WhatsApp message here">
                   {(id) => <textarea id={id} rows={4} className="input" value={wa} onChange={(e) => setWa(e.target.value)} placeholder='e.g. "Hi, I am Sarah, 0772123456. I need a chocolate birthday cake 2kg for Saturday, write Happy Birthday Brenda. 120k, I sent 50k deposit"' />}
                 </Field>
+                <div className="flex flex-wrap gap-2">
+                  {voiceSupported()
+                    ? <button type="button" className={`btn ${listening ? 'btn-warn' : ''}`} aria-pressed={listening} onClick={toggleVoice}>{listening ? <><Square size={18} /> Stop listening</> : <><Mic size={18} /> Speak the order</>}</button>
+                    : <span className="text-sm text-muted self-center">Voice typing is not available in this browser.</span>}
+                  {ocrSupported() && <button type="button" className="btn" onClick={() => void pickImage()}><Camera size={18} /> Read a WhatsApp screenshot</button>}
+                  <input ref={imgRef} type="file" accept="image/*" className="sr-only" aria-label="Choose a WhatsApp screenshot" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readShot(f); e.target.value = ''; }} />
+                </div>
+                {listening && <p className="text-sm font-semibold" role="status">Listening… say the name, cake, size, date and price. Your browser may send the voice to its speech service.</p>}
+                {ocrMsg && <p className="text-sm font-semibold text-link" role="status">{ocrMsg}</p>}
                 <button type="button" className="btn btn-primary" disabled={busy || !wa.trim()} onClick={fill}><Sparkles size={20} /> {busy ? 'Reading…' : 'Fill the form for me'}</button>
                 {note && <p className="text-sm font-semibold text-link" role="status">{note}</p>}
               </div>

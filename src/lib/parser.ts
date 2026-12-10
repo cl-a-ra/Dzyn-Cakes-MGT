@@ -107,6 +107,8 @@ export function parseOrderOffline(raw: string, db?: DB): ParsedOrder {
     /(?:my name is|name\s*[:\-]|this is|i am|i'm|im|it's|its)\s+((?:(?:Dr|Mr|Mrs|Ms)\.?\s+)?[A-Z][A-Za-z']+(?:\s+[A-Z][A-Za-z']+){0,2})/,
     /(?:^|\n)\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s*(?:here|speaking)/,
     /(?:from|for)\s+((?:(?:Dr|Mr|Mrs|Ms)\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*(?:\.|,|$)/m,
+    // spoken orders: "... cake for Peter Ssemakula 0772 445566 tomorrow"
+    /(?:from|for)\s+((?:(?:Dr|Mr|Mrs|Ms)\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?=\+?\d)/,
     /(?:^|\n)\s*(?:name|customer)\s*:\s*(.+)/i,
   ];
   for (const re of nameRes) {
