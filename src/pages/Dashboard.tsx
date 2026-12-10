@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronRight, Clock, Plus, Receipt } from 'lucide-react';
+import { AlertTriangle, Cake, ChevronRight, Clock, Plus, Receipt } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
 import { Stat, StatusBadge } from '../components/ui';
@@ -85,6 +85,7 @@ export default function Dashboard() {
             {overdue.length > 0 && <li><button className="btn btn-warn w-full justify-start text-left" onClick={() => ui.go('orders', 'unpaid')}><AlertTriangle size={20} /> {overdue.length} overdue payment{overdue.length > 1 ? 's' : ''} · {ugx(overdue.reduce((s, o) => s + balance(o), 0))}</button></li>}
             {low.length > 0 && <li><button className="btn btn-warn w-full justify-start text-left" onClick={() => ui.go('inventory')}><AlertTriangle size={20} /> Low stock: {low.slice(0, 3).map((i) => i.name).join(', ')}{low.length > 3 ? ` +${low.length - 3}` : ''}</button></li>}
             {reminders.filter((r) => r.type === 'supplier' || r.type === 'baking').slice(0, 3).map((r) => <li key={r.id}><button className="btn btn-warn w-full justify-start text-left" onClick={() => ui.go(r.link.slice(1) as 'planner')}><Clock size={20} /> {r.title}</button></li>)}
+            {reminders.filter((r) => r.type === 'birthday').slice(0, 3).map((r) => <li key={r.id}><button className="btn w-full justify-start text-left" onClick={() => r.customerId && ui.open({ kind: 'customer', id: r.customerId })}><Cake size={20} /> {r.title}</button></li>)}
           </ul>
         </Section>
       )}

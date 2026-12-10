@@ -11,7 +11,7 @@ export default function Customers() {
   const ui = useUI();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
-  const [f, setF] = useState({ name: '', phone: '', address: '', notes: '' });
+  const [f, setF] = useState({ name: '', phone: '', address: '', notes: '', birthday: '', favouriteFlavors: '' });
   const list = db.customers.filter((c) => (c.name + c.phone).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
   const stats = (id: string, name: string) => {
     const os = db.orders.filter((o) => (o.customerId === id || (!o.customerId && o.customerName === name)) && o.status !== 'cancelled');
@@ -40,13 +40,15 @@ export default function Customers() {
         <Sheet title="New customer" onClose={() => setAdding(false)} footer={<button className="btn btn-primary flex-1" onClick={() => {
           if (!f.name.trim()) { ui.toast('Please type a name', { tone: 'warn' }); return; }
           upsert('customers', { id: uid('cus'), ...f, name: f.name.trim() });
-          setAdding(false); setF({ name: '', phone: '', address: '', notes: '' }); ui.toast('Customer saved');
+          setAdding(false); setF({ name: '', phone: '', address: '', notes: '', birthday: '', favouriteFlavors: '' }); ui.toast('Customer saved');
         }}>Save customer</button>}>
           <div className="grid gap-3">
             <TextField label="Name" value={f.name} onChange={(v) => setF({ ...f, name: v })} />
             <TextField label="Phone" type="tel" value={f.phone} onChange={(v) => setF({ ...f, phone: v })} />
             <TextField label="Address" value={f.address} onChange={(v) => setF({ ...f, address: v })} />
             <TextField label="Likes & notes" value={f.notes} onChange={(v) => setF({ ...f, notes: v })} />
+            <TextField label="Birthday" type="date" value={f.birthday} onChange={(v) => setF({ ...f, birthday: v })} />
+            <TextField label="Favourite flavours" value={f.favouriteFlavors} onChange={(v) => setF({ ...f, favouriteFlavors: v })} placeholder="e.g. Red velvet, lemon" />
           </div>
         </Sheet>
       )}

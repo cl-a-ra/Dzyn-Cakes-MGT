@@ -14,7 +14,7 @@ export const defaultSettings = (): Settings => ({
   labourRatePerHour: 5000,
   overheadPerCake: 8000,
   defaultMarkup: 60,
-  notify: { enabled: false, delivery: true, balance: true, lowStock: true, baking: true, supplier: true },
+  notify: { enabled: false, delivery: true, balance: true, lowStock: true, baking: true, supplier: true, birthday: true },
 });
 
 export const emptyDB = (): DB => ({
@@ -70,7 +70,7 @@ export function seedDB(): DB {
   db.customers = [
     { id: 'cus-1', name: 'Sarah Namubiru', phone: '+256 772 123456', address: 'Ntinda, Kampala', notes: 'Likes extra chocolate. Pays her deposit on time.', ...S },
     { id: 'cus-2', name: 'Ronald Kigozi', phone: '+256 701 987654', address: 'Muyenga, Kampala', notes: 'Weddings and office parties.', ...S },
-    { id: 'cus-3', name: 'Grace Nakato', phone: '+256 782 555444', address: 'Bukoto, Kampala', notes: 'Loves red velvet cupcakes.', ...S },
+    { id: 'cus-3', name: 'Grace Nakato', phone: '+256 782 555444', address: 'Bukoto, Kampala', notes: 'Loves red velvet cupcakes.', birthday: `1990-${d(5).slice(5)}`, favouriteFlavors: 'Red velvet, vanilla', ...S },
     { id: 'cus-4', name: 'Dr. Mukasa', phone: '+256 752 333222', address: 'Kololo, Kampala', notes: 'Prefers less sugar.', ...S },
     { id: 'cus-5', name: 'Aisha Nabirye', phone: '+256 775 808090', address: 'Najjera, Kampala', notes: 'Orders for her kids\' birthdays.', ...S },
   ];

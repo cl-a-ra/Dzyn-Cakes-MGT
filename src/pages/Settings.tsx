@@ -180,7 +180,7 @@ export default function Settings() {
           <Bell size={20} /> {s.notify.enabled && perm === 'granted' ? 'Phone alerts are ON - tap to turn off' : 'Turn on phone alerts'}
         </button>
         {perm === 'denied' && <p className="text-warnink font-semibold">Alerts are blocked in your browser settings for this site.</p>}
-        {([['delivery', 'Deliveries today & tomorrow'], ['balance', 'Customers who still owe money'], ['lowStock', 'Low stock'], ['baking', 'Baking tasks'], ['supplier', 'Supplier payments']] as [keyof S['notify'], string][]).map(([k, l]) => (
+        {([['delivery', 'Deliveries today & tomorrow'], ['balance', 'Customers who still owe money'], ['lowStock', 'Low stock'], ['baking', 'Baking tasks'], ['supplier', 'Supplier payments'], ['birthday', 'Customer birthdays (a week before)']] as [keyof S['notify'], string][]).map(([k, l]) => (
           <label key={k} className="flex items-center justify-between gap-3 min-h-12 font-semibold">
             {l}
             <input type="checkbox" className="w-7 h-7 accent-[var(--link)]" checked={s.notify[k]} onChange={(e) => set({ notify: { ...s.notify, [k]: e.target.checked } })} />

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Phone, Trash2 } from 'lucide-react';
+import { Cake, Phone, Trash2 } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
 import { Sheet, StatusBadge } from './ui';
 import { balance, isOpen, paid } from '../lib/calc';
 import { niceDate, ugx } from '../lib/format';
+import { birthdayOfferText, daysToBirthday, waUrl } from '../lib/messages';
 
 export function CustomerSheet({ id }: { id: string }) {
   const store = useStore();
@@ -18,7 +19,7 @@ export function CustomerSheet({ id }: { id: string }) {
   const owed = live.reduce((s, o) => s + balance(o), 0);
   const current = orders.filter(isOpen);
   const previous = orders.filter((o) => !isOpen(o));
-  const dirty = form.name !== c.name || form.phone !== c.phone || form.address !== c.address || form.notes !== c.notes;
+  const dirty = form.name !== c.name || form.phone !== c.phone || form.address !== c.address || form.notes !== c.notes || (form.birthday || '') !== (c.birthday || '') || (form.favouriteFlavors || '') !== (c.favouriteFlavors || '');
 
   const Row = ({ o }: { o: (typeof orders)[number] }) => (
     <li>
@@ -52,6 +53,13 @@ export function CustomerSheet({ id }: { id: string }) {
           <label className="block sm:col-span-2"><span className="label">Address</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
           <label className="block sm:col-span-2"><span className="label">Likes, dislikes & notes</span><textarea rows={2} className="input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
         </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="block"><span className="label">Birthday</span><input className="input" type="date" value={form.birthday || ''} onChange={(e) => setForm({ ...form, birthday: e.target.value })} /></label>
+          <label className="block"><span className="label">Favourite flavours</span><input className="input" placeholder="e.g. Red velvet, lemon" value={form.favouriteFlavors || ''} onChange={(e) => setForm({ ...form, favouriteFlavors: e.target.value })} /></label>
+        </div>
+        {daysToBirthday(c.birthday) !== undefined && daysToBirthday(c.birthday)! <= 30 && c.phone && (
+          <a className="btn btn-primary" target="_blank" rel="noreferrer" href={waUrl(c.phone, birthdayOfferText(c, store.db.settings))}><Cake size={18} /> Send birthday cake offer on WhatsApp ({daysToBirthday(c.birthday) === 0 ? 'today' : `in ${daysToBirthday(c.birthday)} days`})</a>
+        )}
         {c.phone && <a className="btn" href={`tel:${c.phone}`}><Phone size={18} /> Call {c.phone}</a>}
         <div>
           <h3 className="font-bold mb-2">Current orders ({current.length})</h3>

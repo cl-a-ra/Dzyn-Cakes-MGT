@@ -70,6 +70,10 @@ export interface Customer extends Owned {
   phone: string;
   address: string;
   notes: string;
+  /** YYYY-MM-DD (the year is ignored for reminders) */
+  birthday?: string;
+  /** free text, e.g. "Red velvet, lemon" */
+  favouriteFlavors?: string;
 }
 
 export interface InventoryItem extends Owned {
@@ -182,7 +186,7 @@ export interface Settings {
   labourRatePerHour: number;
   overheadPerCake: number;
   defaultMarkup: number;
-  notify: { enabled: boolean; delivery: boolean; balance: boolean; lowStock: boolean; baking: boolean; supplier: boolean };
+  notify: { enabled: boolean; delivery: boolean; balance: boolean; lowStock: boolean; baking: boolean; supplier: boolean; birthday: boolean };
   pinHash?: string;
   pinSalt?: string;
 }

@@ -1,9 +1,10 @@
 import type { DB } from './types';
 import { addDays, niceDate, today, ugx } from './format';
+import { daysToBirthday } from './messages';
 import { balance, isOpen, isOverdue, lowStock } from './calc';
 import { buildTasks } from './calendar';
 
-export type ReminderType = 'delivery' | 'balance' | 'lowStock' | 'baking' | 'supplier';
+export type ReminderType = 'delivery' | 'balance' | 'lowStock' | 'baking' | 'supplier' | 'birthday';
 export interface Reminder {
   id: string;
   type: ReminderType;
@@ -11,6 +12,7 @@ export interface Reminder {
   detail: string;
   urgent: boolean;
   link: string;
+  customerId?: string;
 }
 
 export function buildReminders(db: DB): Reminder[] {
@@ -35,6 +37,13 @@ export function buildReminders(db: DB): Reminder[] {
   for (const s of db.suppliers.filter((x) => x.owing > 0)) {
     if (!s.payDue || s.payDue <= addDays(t, 3)) {
       out.push({ id: `sup-${s.id}-${s.owing}`, type: 'supplier', urgent: !!s.payDue && s.payDue <= t, link: '/suppliers', title: `Pay ${s.name}: ${ugx(s.owing)}`, detail: s.payDue ? `Due ${niceDate(s.payDue)}` : 'No due date set' });
+    }
+  }
+  for (const c of db.customers) {
+    const n = daysToBirthday(c.birthday, t);
+    if (n !== undefined && n <= 7) {
+      out.push({ id: `bday-${c.id}-${t.slice(0, 4)}`, type: 'birthday', urgent: n <= 7, link: '/customers', customerId: c.id,
+        title: n === 0 ? `${c.name}'s birthday is today` : `${c.name}'s birthday is in ${n} day${n === 1 ? '' : 's'}`, detail: 'A good time to offer a birthday cake - tap to send a message' });
     }
   }
   return out;
