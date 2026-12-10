@@ -13,7 +13,7 @@ export function CustomerSheet({ id }: { id: string }) {
   const [form, setForm] = useState(() => (c ? { ...c } : null));
   if (!c || !form) return null;
   const orders = store.db.orders.filter((o) => o.customerId === c.id || (!o.customerId && o.customerName === c.name));
-  const live = orders.filter((o) => o.status !== 'Cancelled');
+  const live = orders.filter((o) => o.status !== 'cancelled');
   const spent = live.reduce((s, o) => s + paid(o), 0);
   const owed = live.reduce((s, o) => s + balance(o), 0);
   const current = orders.filter(isOpen);
@@ -29,7 +29,7 @@ export function CustomerSheet({ id }: { id: string }) {
         </span>
         <span className="text-right shrink-0">
           <StatusBadge status={o.status} />
-          <span className={`block text-sm font-bold ${balance(o) > 0 && o.status !== 'Cancelled' ? 'text-warnink' : 'text-okink'}`}>{o.status === 'Cancelled' ? '-' : balance(o) > 0 ? `Owes ${ugx(balance(o))}` : 'Paid ✓'}</span>
+          <span className={`block text-sm font-bold ${balance(o) > 0 && o.status !== 'cancelled' ? 'text-warnink' : 'text-okink'}`}>{o.status === 'cancelled' ? '-' : balance(o) > 0 ? `Owes ${ugx(balance(o))}` : 'Paid ✓'}</span>
         </span>
       </button>
     </li>

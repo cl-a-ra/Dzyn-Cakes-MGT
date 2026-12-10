@@ -1,5 +1,14 @@
-export const ORDER_STATUSES = ['Pending', 'Confirmed', 'In preparation', 'Ready', 'Delivered', 'Cancelled'] as const;
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+/** stable status key (see lib/status.ts); display names live in Settings.orderStatuses */
+export type OrderStatus = string;
+
+export interface StatusDef {
+  key: string;
+  name: string;
+  /** hidden from pickers (orders keep showing it) */
+  hidden?: boolean;
+  /** one of the six built-in statuses that carry special behaviour; cannot be deleted */
+  builtin?: boolean;
+}
 
 /** Loose multi-user / multi-branch fields: modelled in the data, no UI yet. */
 export interface Owned {
@@ -39,6 +48,8 @@ export interface Order extends Owned {
   /** guard so stock is only ever deducted once per order */
   stockDeducted?: boolean;
   deductedAt?: string;
+  /** what was actually taken from stock, so cancelling returns exactly that */
+  deductedItems?: { itemId: string; qty: number }[];
   createdAt: string;
 }
 
@@ -156,6 +167,7 @@ export interface Settings {
   categories: string[];
   units: string[];
   expenseCategories: string[];
+  orderStatuses: StatusDef[];
   labourRatePerHour: number;
   overheadPerCake: number;
   defaultMarkup: number;

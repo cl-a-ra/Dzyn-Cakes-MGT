@@ -34,7 +34,7 @@ export default function Planner() {
   const overdueTasks = tasks.filter((x) => x.date < t && x.kind === 'bake');
   const byDay = new Map<string, PlanTask[]>();
   [...overdueTasks, ...upcoming].forEach((x) => byDay.set(x.date, [...(byDay.get(x.date) || []), x]));
-  const needOrders = db.orders.filter((o) => (o.status === 'Pending' || o.status === 'Confirmed') && !o.stockDeducted);
+  const needOrders = db.orders.filter((o) => (o.status === 'pending' || o.status === 'confirmed') && !o.stockDeducted);
   const needs = stockNeeds(db, needOrders);
 
   return (

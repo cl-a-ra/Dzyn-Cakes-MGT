@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Download, RotateCcw, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, Download, RotateCcw, Trash2, Upload, X } from 'lucide-react';
 import { useStore, normalise } from '../lib/store/store';
 import { useUI, type ThemePref } from '../lib/ui';
 import { NumberField, PageHeader, TextField } from '../components/ui';
@@ -8,12 +8,49 @@ import { balance, paid } from '../lib/calc';
 import { hashPin, newSalt, verifyPin } from '../lib/pin';
 import { repo } from '../lib/store/localRepository';
 import type { SnapshotInfo } from '../lib/store/repository';
-import { ORDER_STATUSES, type DB, type Settings as S } from '../lib/types';
+import type { DB, Settings as S, StatusDef } from '../lib/types';
+import { defaultStatuses, slugKey, statusName } from '../lib/status';
 import { FontControl } from '../components/Shell';
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="card grid gap-3"><h2 className="font-extrabold text-lg">{title}</h2>{children}</section>
 );
+
+function StatusEditor() {
+  const { db, updateSettings } = useStore();
+  const ui = useUI();
+  const list = db.settings.orderStatuses;
+  const [v, setV] = useState('');
+  const save = (l: StatusDef[]) => updateSettings({ orderStatuses: l });
+  const patch = (key: string, p: Partial<StatusDef>) => save(list.map((x) => (x.key === key ? { ...x, ...p } : x)));
+  const move = (i: number, d: number) => { const l = [...list]; const j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); };
+  const used = (key: string) => db.orders.some((o) => o.status === key) || db.trash.some((t) => t.kind === 'order' && (t.data as { status?: string }).status === key);
+  const del = (x: StatusDef) => {
+    if (used(x.key)) { ui.toast('Some orders still use this step. Move them first, or just hide it.', { tone: 'warn' }); return; }
+    save(list.filter((y) => y.key !== x.key));
+  };
+  return (
+    <div>
+      <div className="label">Order steps (rename, reorder or hide them; the six standard steps keep their special jobs)</div>
+      <ul className="grid gap-2 mb-2">
+        {list.map((x, i) => (
+          <li key={x.key} className="card !p-2 flex flex-wrap items-center gap-2">
+            <input className="input flex-1 min-w-[10rem]" aria-label={`Name of step ${i + 1}`} value={x.name} onChange={(e) => patch(x.key, { name: e.target.value })} onBlur={(e) => { if (!e.target.value.trim()) patch(x.key, { name: defaultStatuses().find((d) => d.key === x.key)?.name ?? 'Step' }); }} />
+            <button className="btn btn-sm" aria-label={`Move ${x.name} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
+            <button className="btn btn-sm" aria-label={`Move ${x.name} down`} disabled={i === list.length - 1} onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
+            <button className="btn btn-sm" aria-pressed={!!x.hidden} onClick={() => patch(x.key, { hidden: !x.hidden })}>{x.hidden ? 'Show' : 'Hide'}</button>
+            {!x.builtin && <button className="btn btn-ghost !px-2" aria-label={`Delete step ${x.name}`} onClick={() => del(x)}><Trash2 size={18} /></button>}
+            {x.builtin && <span className="text-xs text-muted">{x.key === 'preparing' ? 'takes stock' : x.key === 'delivered' ? 'counts as sold' : x.key === 'cancelled' ? 'puts stock back' : 'standard'}</span>}
+          </li>
+        ))}
+      </ul>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = v.trim(); if (t) save([...list, { key: slugKey(t, list.map((y) => y.key)), name: t }]); setV(''); }}>
+        <input className="input" aria-label="Add an order step" placeholder="Add new step…" value={v} onChange={(e) => setV(e.target.value)} />
+        <button className="btn" type="submit">Add</button>
+      </form>
+    </div>
+  );
+}
 
 function ListEditor({ label, items, onChange }: { label: string; items: string[]; onChange: (v: string[]) => void }) {
   const [v, setV] = useState('');
@@ -46,21 +83,30 @@ export default function Settings() {
   const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
   useEffect(() => { repo.listSnapshots().then(setSnaps).catch(() => {}); }, []);
 
-  const exportJSON = () => { downloadFile(`dzyn-cakes-backup-${today()}.json`, JSON.stringify(db, null, 2), 'application/json'); ui.toast('Backup downloaded. Keep it somewhere safe 💾'); };
+  const exportJSON = async () => {
+    // photos and documents live in IndexedDB; embed them as data URLs so the single file is a complete backup
+    const ids = [...db.gallery, ...db.documents, ...db.trash.filter((t) => t.kind === 'gallery' || t.kind === 'document').map((t) => t.data as { id: string })].map((x) => x.id);
+    const { blobs } = await repo.exportBlobs(ids);
+    downloadFile(`dzyn-cakes-backup-${today()}.json`, JSON.stringify({ ...db, _files: blobs }), 'application/json');
+    const n = Object.keys(blobs).length;
+    ui.toast(`Backup downloaded${n ? ` with ${n} photo${n === 1 ? '' : 's'}/document${n === 1 ? '' : 's'}` : ''}. Keep it somewhere safe 💾`);
+  };
   const exportCSV = (what: 'orders' | 'expenses' | 'customers') => {
     const rows: (string | number | undefined)[][] =
       what === 'orders' ? [['Order', 'Customer', 'Phone', 'Product', 'Size', 'Flavour', 'Qty', 'Order date', 'Delivery date', 'Status', 'Total UGX', 'Paid UGX', 'Balance UGX', 'Notes'],
-        ...db.orders.map((o) => [o.id, o.customerName, o.phone, o.productName, o.size, o.flavor, o.quantity, o.orderDate, o.deliveryDate, o.status, o.totalPrice, paid(o), balance(o), o.customization])]
+        ...db.orders.map((o) => [o.id, o.customerName, o.phone, o.productName, o.size, o.flavor, o.quantity, o.orderDate, o.deliveryDate, statusName(s, o.status), o.totalPrice, paid(o), balance(o), o.customization])]
       : what === 'expenses' ? [['Date', 'Category', 'Description', 'Amount UGX'], ...db.expenses.map((e) => [e.date, e.category, e.description, e.amount])]
-      : [['Name', 'Phone', 'Address', 'Notes', 'Orders', 'Paid UGX', 'Owes UGX'], ...db.customers.map((c) => { const os = db.orders.filter((o) => o.customerId === c.id && o.status !== 'Cancelled'); return [c.name, c.phone, c.address, c.notes, os.length, os.reduce((a, o) => a + paid(o), 0), os.reduce((a, o) => a + balance(o), 0)]; })];
+      : [['Name', 'Phone', 'Address', 'Notes', 'Orders', 'Paid UGX', 'Owes UGX'], ...db.customers.map((c) => { const os = db.orders.filter((o) => o.customerId === c.id && o.status !== 'cancelled'); return [c.name, c.phone, c.address, c.notes, os.length, os.reduce((a, o) => a + paid(o), 0), os.reduce((a, o) => a + balance(o), 0)]; })];
     downloadFile(`dzyn-${what}-${today()}.csv`, toCSV(rows), 'text/csv');
   };
   const importFile = async (file: File) => {
     try {
-      const data = JSON.parse(await file.text()) as Partial<DB>;
+      const data = JSON.parse(await file.text()) as Partial<DB> & { _files?: Record<string, string> };
       if (!data || !Array.isArray(data.orders) || !data.settings) throw new Error('bad');
       if (!(await ui.confirm({ title: 'Restore this backup?', body: `This replaces everything now in the app with the backup (${data.orders.length} orders). A safety copy of your current data is saved first.`, yes: 'Yes, restore' }))) return;
       await store.snapshot();
+      if (data._files) await repo.importBlobs(data._files);
+      delete data._files;
       store.replaceAll(normalise(data));
       ui.toast('Backup restored 🎉');
     } catch { ui.toast('That file does not look like a Dzyn Cakes backup.', { tone: 'warn' }); }
@@ -123,10 +169,7 @@ export default function Settings() {
         <ListEditor label="Cake categories" items={s.categories} onChange={(v) => set({ categories: v })} />
         <ListEditor label="Units (kg, tray…)" items={s.units} onChange={(v) => set({ units: v })} />
         <ListEditor label="Expense categories" items={s.expenseCategories} onChange={(v) => set({ expenseCategories: v })} />
-        <div>
-          <div className="label">Order steps (fixed - they control stock and money)</div>
-          <div className="flex flex-wrap gap-2">{ORDER_STATUSES.map((x) => <span key={x} className="badge !text-sm">{x}</span>)}</div>
-        </div>
+        <StatusEditor />
       </Card>
 
       <Card title="Reminders">
@@ -156,7 +199,7 @@ export default function Settings() {
 
       <Card title="Backup & export">
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-primary" onClick={exportJSON}><Download size={20} /> Backup everything (JSON)</button>
+          <button className="btn btn-primary" onClick={() => void exportJSON()}><Download size={20} /> Backup everything (JSON)</button>
           <button className="btn" onClick={() => fileRef.current?.click()}><Upload size={20} /> Restore from backup</button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" aria-label="Restore from backup file" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f); e.target.value = ''; }} />
         </div>
@@ -165,12 +208,12 @@ export default function Settings() {
           <button className="btn" onClick={() => exportCSV('expenses')}>Expenses (CSV)</button>
           <button className="btn" onClick={() => exportCSV('customers')}>Customers (CSV)</button>
         </div>
-        <p className="text-sm text-muted">CSV files open in Excel. Reports can be saved as PDF from the Reports page. Photos and documents stay on this device and are not in the JSON backup.</p>
+        <p className="text-sm text-muted">CSV files open in Excel. Reports can be saved as PDF from the Reports page. The JSON backup includes your cake photos and documents, so it can be big if you have many.</p>
         <div>
-          <div className="label">Automatic saved copies (one a day, last 7)</div>
+          <div className="label">Automatic saved copies (one a day, last 7; photos and documents are included when they total under 25 MB)</div>
           {snaps.length === 0 ? <p className="text-muted">None yet.</p> : (
             <ul className="grid gap-2">{snaps.map((x) => (
-              <li key={x.id} className="flex items-center justify-between gap-2 card !p-2"><span>{new Date(x.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {x.orders} orders</span><button className="btn btn-sm" onClick={() => void restoreSnap(x.id)}><RotateCcw size={16} /> Restore</button></li>
+              <li key={x.id} className="flex items-center justify-between gap-2 card !p-2"><span>{new Date(x.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {x.orders} orders{x.files ? ` · ${x.files} files` : ''}{x.filesSkipped ? ` · ${x.filesSkipped} photos/documents not copied (too large)` : ''}</span><button className="btn btn-sm" onClick={() => void restoreSnap(x.id)}><RotateCcw size={16} /> Restore</button></li>
             ))}</ul>
           )}
           <button className="btn btn-sm mt-2" onClick={async () => { await store.snapshot(); setSnaps(await repo.listSnapshots()); ui.toast('Saved a copy now'); }}>Save a copy now</button>

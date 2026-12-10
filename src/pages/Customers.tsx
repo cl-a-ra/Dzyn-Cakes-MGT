@@ -14,7 +14,7 @@ export default function Customers() {
   const [f, setF] = useState({ name: '', phone: '', address: '', notes: '' });
   const list = db.customers.filter((c) => (c.name + c.phone).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
   const stats = (id: string, name: string) => {
-    const os = db.orders.filter((o) => (o.customerId === id || (!o.customerId && o.customerName === name)) && o.status !== 'Cancelled');
+    const os = db.orders.filter((o) => (o.customerId === id || (!o.customerId && o.customerName === name)) && o.status !== 'cancelled');
     return { count: os.length, spent: os.reduce((s, o) => s + paid(o), 0), owed: os.reduce((s, o) => s + balance(o), 0) };
   };
   return (

@@ -1,4 +1,5 @@
 import type { DB, Order, Settings } from './types';
+import { defaultStatuses } from './status';
 import { addDays, today, toISO } from './format';
 
 export const defaultSettings = (): Settings => ({
@@ -8,6 +9,7 @@ export const defaultSettings = (): Settings => ({
   address: 'Kampala, Uganda',
   categories: ['Birthday Cakes', 'Wedding Cakes', 'Anniversary Cakes', 'Cupcakes', 'Baby Shower', 'Other'],
   units: ['kg', 'g', 'litre', 'ml', 'pcs', 'tray', 'tin', 'packet', 'bottle', 'box'],
+  orderStatuses: defaultStatuses(),
   expenseCategories: ['Ingredients', 'Baking supplies', 'Packaging', 'Gas & Fuel', 'Electricity', 'Transport', 'Labour', 'Rent', 'Equipment', 'Other'],
   labourRatePerHour: 5000,
   overheadPerCake: 8000,
@@ -84,16 +86,16 @@ export function seedDB(): DB {
     };
   };
   db.orders = [
-    o('ORD-1001', 'cus-1', 'Birthday cake (2 kg)', 'rec-bday', 'Birthday Cakes', '2 kg, 2 layers', 'Vanilla', 1, 'Write "Happy 10th Brenda" in soft pink icing', -3, 1, '14:00', 120000, [[60000, -3]], 'Confirmed'),
-    o('ORD-1002', 'cus-2', 'Wedding cake (3 tier)', 'rec-wed', 'Wedding Cakes', '3 tier', 'Vanilla & fruit', 1, 'White fondant with sugar flowers', -10, 4, '10:00', 650000, [[300000, -10]], 'Confirmed'),
-    o('ORD-1003', 'cus-3', 'Cupcakes (box of 12)', 'rec-cup', 'Cupcakes', 'Box of 12', 'Red velvet', 2, 'Pink buttercream swirls', -2, 0, '11:00', 72000, [[72000, -2]], 'Ready', { fulfilment: 'Collection' }),
-    o('ORD-1004', 'cus-4', 'Anniversary sponge (1 kg)', 'rec-anni', 'Anniversary Cakes', '1 kg', 'Lemon', 1, 'Happy 25th Anniversary', -2, 2, '16:00', 80000, [[30000, -2]], 'Pending'),
-    o('ORD-1005', 'cus-5', 'Chocolate fudge cake (2 kg)', 'rec-choc', 'Birthday Cakes', '2 kg', 'Chocolate', 1, 'Spiderman theme', -9, -2, '15:00', 140000, [[70000, -9]], 'Delivered'),
-    o('ORD-1006', 'cus-1', 'Cupcakes (box of 12)', 'rec-cup', 'Cupcakes', 'Box of 12', 'Vanilla', 1, '', -20, -17, '12:00', 36000, [[36000, -20]], 'Delivered'),
-    o('ORD-1007', 'cus-3', 'Birthday cake (2 kg)', 'rec-bday', 'Birthday Cakes', '2 kg', 'Strawberry', 1, 'Happy Birthday Mum', -35, -33, '13:00', 120000, [[120000, -35]], 'Delivered'),
+    o('ORD-1001', 'cus-1', 'Birthday cake (2 kg)', 'rec-bday', 'Birthday Cakes', '2 kg, 2 layers', 'Vanilla', 1, 'Write "Happy 10th Brenda" in soft pink icing', -3, 1, '14:00', 120000, [[60000, -3]], 'confirmed'),
+    o('ORD-1002', 'cus-2', 'Wedding cake (3 tier)', 'rec-wed', 'Wedding Cakes', '3 tier', 'Vanilla & fruit', 1, 'White fondant with sugar flowers', -10, 4, '10:00', 650000, [[300000, -10]], 'confirmed'),
+    o('ORD-1003', 'cus-3', 'Cupcakes (box of 12)', 'rec-cup', 'Cupcakes', 'Box of 12', 'Red velvet', 2, 'Pink buttercream swirls', -2, 0, '11:00', 72000, [[72000, -2]], 'ready', { fulfilment: 'Collection' }),
+    o('ORD-1004', 'cus-4', 'Anniversary sponge (1 kg)', 'rec-anni', 'Anniversary Cakes', '1 kg', 'Lemon', 1, 'Happy 25th Anniversary', -2, 2, '16:00', 80000, [[30000, -2]], 'pending'),
+    o('ORD-1005', 'cus-5', 'Chocolate fudge cake (2 kg)', 'rec-choc', 'Birthday Cakes', '2 kg', 'Chocolate', 1, 'Spiderman theme', -9, -2, '15:00', 140000, [[70000, -9]], 'delivered'),
+    o('ORD-1006', 'cus-1', 'Cupcakes (box of 12)', 'rec-cup', 'Cupcakes', 'Box of 12', 'Vanilla', 1, '', -20, -17, '12:00', 36000, [[36000, -20]], 'delivered'),
+    o('ORD-1007', 'cus-3', 'Birthday cake (2 kg)', 'rec-bday', 'Birthday Cakes', '2 kg', 'Strawberry', 1, 'Happy Birthday Mum', -35, -33, '13:00', 120000, [[120000, -35]], 'delivered'),
   ];
   // Delivered sample orders already used their stock.
-  db.orders.forEach((x) => { if (x.status === 'Delivered' || x.status === 'In preparation') x.stockDeducted = true; });
+  db.orders.forEach((x) => { if (x.status === 'delivered' || x.status === 'preparing') x.stockDeducted = true; });
 
   db.expenses = [
     { id: 'exp-1', date: d(-1), category: 'Ingredients', description: 'Flour and sugar (Owino)', amount: 98000, supplierId: 'sup-1', ...S },

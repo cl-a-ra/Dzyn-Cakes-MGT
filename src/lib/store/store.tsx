@@ -4,6 +4,7 @@ import { repo } from './localRepository';
 import { emptyDB, seedDB, defaultSettings } from '../seed';
 import { findRecipe } from '../calc';
 import { today, uid } from '../format';
+import { migrateStatuses, S_CANCELLED, S_PREPARING, statusName } from '../status';
 
 type Collection = 'orders' | 'customers' | 'inventory' | 'recipes' | 'expenses' | 'suppliers' | 'equipment' | 'todos' | 'gallery' | 'documents';
 const KIND_TO_KEY: Record<TrashKind, Collection> = {
@@ -46,6 +47,9 @@ export function normalise(raw: Partial<DB>): DB {
   const base = emptyDB();
   const db = { ...base, ...raw, settings: { ...defaultSettings(), ...(raw.settings || {}), notify: { ...defaultSettings().notify, ...(raw.settings?.notify || {}) } } } as DB;
   db.orders = (db.orders || []).map((o) => ({ ...o, payments: o.payments || [] }));
+  // statuses: old data/backups stored display names; map them to stable keys (unknown names become custom statuses)
+  const trashed = (db.trash || []).filter((t) => t.kind === 'order').map((t) => t.data as Order);
+  db.settings.orderStatuses = migrateStatuses(raw.settings?.orderStatuses, [...db.orders, ...trashed]);
   return db;
 }
 
@@ -116,7 +120,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           customerName: p.customerName, phone: p.phone || '', productName: p.productName, category: p.category || 'Other',
           recipeId: p.recipeId, size: p.size || '', flavor: p.flavor || '', quantity: p.quantity || 1, customization: p.customization || '',
           orderDate: p.orderDate || today(), deliveryDate: p.deliveryDate || today(), deliveryTime: p.deliveryTime, fulfilment: p.fulfilment || 'Delivery',
-          address: p.address, totalPrice: Number(p.totalPrice) || 0, payments: p.payments || [], status: p.status || 'Pending', createdAt: new Date().toISOString(),
+          address: p.address, totalPrice: Number(p.totalPrice) || 0, payments: p.payments || [], status: p.status || 'pending', createdAt: new Date().toISOString(),
         };
         commit((d) => {
           ensureCustomer(d, o);
@@ -134,32 +138,58 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setStatus(id, status) {
         const cur = ref.current.orders.find((x) => x.id === id);
         if (!cur) return { ok: false, message: 'Order not found' };
-        let msg = `${cur.customerName}'s order is now ${status}`;
+        const label = statusName(ref.current.settings, status);
+        let msg = `${cur.customerName}'s order is now ${label}`;
         let deducted = false;
         commit((d) => {
           const o = d.orders.find((x) => x.id === id)!;
           o.status = status;
-          // Deduct stock exactly once, the first time an order reaches "In preparation" (or later) without having been deducted.
-          if (status === 'In preparation' && !o.stockDeducted) {
+          // Stock rules are tied to stable status keys. The stockDeducted flag makes both directions idempotent:
+          //  - reaching "preparing" deducts once (and again only if the stock was returned by a cancel meanwhile);
+          //  - reaching "cancelled" returns exactly what was deducted, once.
+          if (status === S_PREPARING && !o.stockDeducted) {
             const r = findRecipe(d, o);
             if (r) {
               const parts: string[] = [];
+              const taken: { itemId: string; qty: number }[] = [];
               for (const l of r.lines) {
                 const it = d.inventory.find((i) => i.id === l.itemId);
                 if (!it) continue;
-                const use = l.qty * o.quantity;
-                it.quantity = Math.max(0, Math.round((it.quantity - use) * 1000) / 1000);
+                const want = l.qty * o.quantity;
+                const use = Math.min(want, it.quantity);
+                it.quantity = Math.round((it.quantity - use) * 1000) / 1000;
+                taken.push({ itemId: it.id, qty: use });
                 parts.push(`${it.name} -${Math.round(use * 100) / 100}${it.unit}`);
               }
               o.stockDeducted = true;
               o.deductedAt = new Date().toISOString();
+              o.deductedItems = taken;
               deducted = true;
               msg += ` - stock updated (${parts.length} items used)`;
             } else {
               msg += ' - no recipe linked, so stock was not changed';
             }
+          } else if (status === S_CANCELLED && o.stockDeducted) {
+            // orders deducted before deductedItems existed (old data / samples): recompute from the recipe
+            let back = o.deductedItems;
+            if (!back) {
+              const r = findRecipe(d, o);
+              back = r ? r.lines.map((l) => ({ itemId: l.itemId, qty: l.qty * o.quantity })) : [];
+            }
+            const parts: string[] = [];
+            for (const l of back) {
+              const it = d.inventory.find((i) => i.id === l.itemId);
+              if (!it || !(l.qty > 0)) continue;
+              it.quantity = Math.round((it.quantity + l.qty) * 1000) / 1000;
+              parts.push(`${it.name} +${Math.round(l.qty * 100) / 100}${it.unit}`);
+            }
+            o.stockDeducted = false;
+            o.deductedItems = undefined;
+            o.deductedAt = undefined;
+            d.activity = [{ id: uid('act'), at: new Date().toISOString(), text: `Stock returned for cancelled order ${o.id} (${o.customerName}): ${parts.join(', ') || 'nothing to return'}` }, ...d.activity].slice(0, 80);
+            msg += ` - stock put back (${parts.length} items)`;
           }
-          d.activity = [{ id: uid('act'), at: new Date().toISOString(), text: `${o.customerName}: ${o.productName} → ${status}` }, ...d.activity].slice(0, 80);
+          d.activity = [{ id: uid('act'), at: new Date().toISOString(), text: `${o.customerName}: ${o.productName} → ${label}` }, ...d.activity].slice(0, 80);
         });
         return { ok: true, message: msg, deducted };
       },

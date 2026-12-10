@@ -55,7 +55,7 @@ export function OrderForm({ editId, prefill, whatsapp }: { editId?: string; pref
       return;
     }
     const payments = deposit > 0 ? [{ id: `pay-${Date.now()}`, date: today(), amount: deposit, note: 'Deposit' }] : [];
-    const created = addOrder({ ...(o as Order), customerName: o.customerName!.trim(), productName: o.productName!.trim(), payments, status: deposit > 0 ? 'Confirmed' : 'Pending' });
+    const created = addOrder({ ...(o as Order), customerName: o.customerName!.trim(), productName: o.productName!.trim(), payments, status: deposit > 0 ? 'confirmed' : 'pending' });
     ui.toast(`Order saved. Well done, ${db.settings.ownerName}!`);
     ui.open({ kind: 'order', id: created.id });
   };

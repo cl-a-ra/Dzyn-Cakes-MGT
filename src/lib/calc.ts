@@ -1,10 +1,11 @@
 import type { DB, InventoryItem, Order, Recipe, Settings } from './types';
+import { S_CANCELLED, S_DELIVERED } from './status';
 import { addDays, daysBetween, monthKey, today } from './format';
 
 export const paid = (o: Order) => o.payments.reduce((s, p) => s + p.amount, 0);
 export const balance = (o: Order) => Math.max(0, o.totalPrice - paid(o));
-export const isOpen = (o: Order) => o.status !== 'Delivered' && o.status !== 'Cancelled';
-export const isOverdue = (o: Order) => o.status !== 'Cancelled' && balance(o) > 0 && (o.status === 'Delivered' ? true : o.deliveryDate < today());
+export const isOpen = (o: Order) => o.status !== S_DELIVERED && o.status !== S_CANCELLED;
+export const isOverdue = (o: Order) => o.status !== S_CANCELLED && balance(o) > 0 && (o.status === S_DELIVERED ? true : o.deliveryDate < today());
 export const lowStock = (i: InventoryItem) => i.quantity <= i.minThreshold;
 
 export function recipeCost(r: Recipe, inv: InventoryItem[], s: Settings) {
@@ -53,10 +54,10 @@ export function inPeriod(date: string, p: Period) {
  *  - cash        = received - expenses
  */
 export function finance(db: DB, p: Period) {
-  const live = db.orders.filter((o) => o.status !== 'Cancelled');
+  const live = db.orders.filter((o) => o.status !== S_CANCELLED);
   const sales = live.filter((o) => inPeriod(o.orderDate, p)).reduce((s, o) => s + o.totalPrice, 0);
   const received = db.orders.flatMap((o) => o.payments).filter((x) => inPeriod(x.date, p)).reduce((s, x) => s + x.amount, 0);
-  const earned = live.filter((o) => o.status === 'Delivered' && inPeriod(o.deliveryDate, p)).reduce((s, o) => s + o.totalPrice, 0);
+  const earned = live.filter((o) => o.status === S_DELIVERED && inPeriod(o.deliveryDate, p)).reduce((s, o) => s + o.totalPrice, 0);
   const expenses = db.expenses.filter((e) => inPeriod(e.date, p)).reduce((s, e) => s + e.amount, 0);
   const outstanding = live.reduce((s, o) => s + balance(o), 0);
   return { sales, received, earned, expenses, outstanding, profit: earned - expenses, cash: received - expenses };

@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
 import { niceDate, ugx } from '../lib/format';
+import { statusName } from '../lib/status';
 
 interface Hit { key: string; group: string; title: string; sub: string; run: () => void }
 
@@ -26,7 +27,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
     const done = () => { setQ(''); setFocus(false); ui.setSearchOpen(false); };
     const out: Hit[] = [];
     db.orders.filter((o) => m(o.customerName, o.productName, o.phone, o.id, o.flavor)).slice(0, 5).forEach((o) =>
-      out.push({ key: o.id, group: 'Orders', title: `${o.customerName} - ${o.productName}`, sub: `${niceDate(o.deliveryDate)} · ${o.status}`, run: () => { done(); ui.open({ kind: 'order', id: o.id }); } }));
+      out.push({ key: o.id, group: 'Orders', title: `${o.customerName} - ${o.productName}`, sub: `${niceDate(o.deliveryDate)} · ${statusName(db.settings, o.status)}`, run: () => { done(); ui.open({ kind: 'order', id: o.id }); } }));
     db.customers.filter((c) => m(c.name, c.phone, c.notes)).slice(0, 4).forEach((c) =>
       out.push({ key: c.id, group: 'Customers', title: c.name, sub: c.phone, run: () => { done(); ui.open({ kind: 'customer', id: c.id }); } }));
     db.recipes.filter((r) => m(r.name, r.category)).slice(0, 3).forEach((r) =>

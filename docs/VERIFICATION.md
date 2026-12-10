@@ -1,7 +1,7 @@
 # Verification report
 
 Date: 2026-12-10. Browser tooling: ALFIE's built-in browser was unavailable ("only while a single conversation is running a task"), so checks were run with
-Playwright (`playwright-core`) driving Microsoft Edge headless. The scripts live outside the repo (scratch dir), against a **production build**
+Playwright (`playwright-core`) driving Microsoft Edge headless (the ALFIE browser was again unavailable when the gap fixes below were checked). The scripts live outside the repo (scratch dir), against a **production build**
 (`npx vite build --outDir $TMPDIR/dzyn-build`, served with `vite preview`). `dist/` was not touched.
 
 ## Gates
@@ -30,11 +30,16 @@ Key flows (all PASS):
 - Gallery photo saved to IndexedDB and rendered back; document upload stored.
 - Settings: notification permission + per-type toggle persisted (disabled types vanish from the reminder list); theme and text size persist across reload.
 
+## Gap fixes (verified in Edge headless at 390 px against the dev server, fresh profile)
+Screenshots: `docs/screenshots/p1-*.png`.
+1. **Cancel returns stock.** Orders now record `stockDeducted` plus `deductedItems` (what was actually taken). Rules: reaching *In preparation* (key `preparing`) deducts once; moving to *Cancelled* (key `cancelled`) returns exactly that amount, clears the flag and logs "Stock returned for cancelled order ..." in Recent activity. Un-cancelling to any status does nothing by itself; stock is deducted again only if the order then reaches *In preparation* (because the flag was cleared). Verified: In preparation -> Cancelled restored every inventory quantity exactly; Cancelled -> Confirmed -> Ready no change; -> In preparation deducted once; Ready <-> In preparation again no double deduction; Cancelled twice returned once. Not covered: sample orders that were seeded as deducted have no `deductedItems`, so their return is recomputed from the recipe (code path exists, not exercised in the browser).
+2. **Backup includes photos/documents.** JSON backup embeds IndexedDB blobs as base64 data URLs under `_files`; restore writes them back. Daily automatic copies include them when they total under 25 MB (otherwise they are skipped and Settings says how many were not copied). Verified: photo + document -> backup (2 files in JSON) -> IndexedDB deleted -> restore -> photo renders, document bytes identical; a manual copy listed "2 files". Not verified: the over-25 MB skip message (code path only), very large backups on low-memory phones (the whole JSON is built in memory).
+3. **Editable order statuses.** Settings > Lists > Order steps: rename, reorder, hide/show, add custom, delete custom (only when no order, including recycle-bin orders, uses it). The six defaults have stable keys (`pending, confirmed, preparing, ready, delivered, cancelled`) and cannot be deleted; stock, completed-sale, cancelled and planner logic use the keys. Orders store the key; old data/backups holding name strings migrate on load (unknown names become custom steps). Verified: legacy DB with names and a custom name migrated; rename In preparation -> Baking shows on existing orders, filter and picker, and moving another order to Baking still deducts stock; hidden step leaves the picker; used custom step cannot be deleted, unused one can. Not verified: dashboard/reports/finances/planner screens with custom statuses beyond the empty state (they only use keys; typechecked), CSV export contents with a renamed status (uses the display name; code only).
+4. **Clean empty app.** After Clear sample data the dashboard shows "Your bakery is ready for its first order" with Add your first order / Add ingredients buttons, and hides the stat tiles and alerts. Profit cards are neutral (never red) unless money was actually delivered and spending exceeds it. Verified: no warn-styled elements and no negative amounts on dashboard, finances, reports, orders, inventory, planner when empty; CTA opens the new-order form.
+
 ## Not verified / known limits
-- **Real Gemini responses** (no API key available); only the failure -> offline fallback path was exercised. Server endpoints are unchanged.
+- **Real Gemini responses** (no API key available); only the failure -> offline fallback path was exercised. Server endpoints are unchanged. Note: the dev server logs a WebSocket (port 24678) error from another Vite instance; ignore.
 - **Push notifications while the app is closed**: not possible without a push server. Alerts are shown (via the service worker) when the app is opened and every 30 min while open. Whether the OS actually displayed a notification was not observed.
 - Installing the PWA on a real phone, real printers, iOS/Safari/Firefox, screen readers: not tested. Colour contrast was designed for (dark text on pastel pink, AA-range tokens) but not measured with a tool.
-- Order status names are fixed (they drive stock and finance logic); Settings lists them but does not let you rename them. Cancelling an order does not return deducted stock.
-- Photos and documents are in IndexedDB and are **not** included in the JSON backup.
 - Dev server (`npm run dev`) logs a Vite HMR WebSocket error when another Vite instance already owns port 24678 (environment clash, not app code); use `DISABLE_HMR=true`. `PORT` env var now overrides the port.
 - The 404/500 console line from `/api/ai/parse-whatsapp` appears when the Gemini server is absent/unconfigured; it is expected.

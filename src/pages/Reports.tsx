@@ -36,7 +36,7 @@ function ReportBody({ db, print }: { db: DB; print?: boolean }) {
     <div className="grid gap-4">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Sales this month" value={ugx(m.sales)} />
-        <Stat label="Profit this month" value={ugx(m.profit)} tone={m.profit >= 0 ? 'ok' : 'warn'} />
+        <Stat label="Profit this month" value={ugx(m.profit)} tone={m.profit > 0 ? 'ok' : m.profit < 0 && m.earned > 0 ? 'warn' : undefined} />
         <Stat label="All-time sales" value={ugx(f.sales)} />
         <Stat label="Owed to you" value={ugx(f.outstanding)} tone={f.outstanding > 0 ? 'warn' : 'ok'} />
       </div>

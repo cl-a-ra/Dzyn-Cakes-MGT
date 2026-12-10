@@ -16,11 +16,11 @@ export interface PlanTask {
 export function buildTasks(db: DB, orders: Order[]): PlanTask[] {
   const out: PlanTask[] = [];
   for (const o of orders) {
-    if (o.status === 'Cancelled' || o.status === 'Delivered') continue;
+    if (o.status === 'cancelled' || o.status === 'delivered') continue;
     const lead = /wedding|tier/i.test(o.productName + o.size) ? 2 : 1;
-    const bakeDate = o.status === 'Ready' ? o.deliveryDate : addDays(o.deliveryDate, -lead);
+    const bakeDate = o.status === 'ready' ? o.deliveryDate : addDays(o.deliveryDate, -lead);
     const r = findRecipe(db, o);
-    if (o.status !== 'Ready') {
+    if (o.status !== 'ready') {
       out.push({
         id: `bake-${o.id}`, kind: 'bake', date: bakeDate, time: '08:00',
         title: `Bake: ${o.quantity > 1 ? o.quantity + ' x ' : ''}${o.productName}`,

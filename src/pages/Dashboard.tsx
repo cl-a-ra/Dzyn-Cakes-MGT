@@ -42,18 +42,19 @@ export default function Dashboard() {
   const ui = useUI();
   const t = today();
   const g = greeting(db.settings.ownerName);
-  const todays = db.orders.filter((o) => o.deliveryDate === t && o.status !== 'Cancelled');
-  const toPrepare = db.orders.filter((o) => (o.status === 'Pending' || o.status === 'Confirmed' || o.status === 'In preparation') && o.deliveryDate <= addDays(t, 3)).sort(byDelivery);
+  const todays = db.orders.filter((o) => o.deliveryDate === t && o.status !== 'cancelled');
+  const toPrepare = db.orders.filter((o) => (o.status === 'pending' || o.status === 'confirmed' || o.status === 'preparing') && o.deliveryDate <= addDays(t, 3)).sort(byDelivery);
   const upcoming = upcomingOrders(db, 7).filter((o) => o.deliveryDate > t);
   const now = new Date();
   const nowHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const happeningNow = db.orders.filter((o) => isOpen(o) && o.deliveryDate === t && (o.status === 'Ready' || (o.deliveryTime && Math.abs(timeDiff(o.deliveryTime, nowHM)) <= 120)));
+  const happeningNow = db.orders.filter((o) => isOpen(o) && o.deliveryDate === t && (o.status === 'ready' || (o.deliveryTime && Math.abs(timeDiff(o.deliveryTime, nowHM)) <= 120)));
   const m = finance(db, 'month');
   const todaySales = db.orders.flatMap((o) => o.payments).filter((p) => p.date === t).reduce((s, p) => s + p.amount, 0);
   const overdue = db.orders.filter(isOverdue);
   const low = db.inventory.filter(lowStock);
-  const owing = db.orders.filter((o) => o.status !== 'Cancelled' && balance(o) > 0).sort((a, b) => balance(b) - balance(a));
+  const owing = db.orders.filter((o) => o.status !== 'cancelled' && balance(o) > 0).sort((a, b) => balance(b) - balance(a));
   const reminders = enabledReminders(db).filter((r) => r.urgent);
+  const isEmpty = !db.orders.length && !db.expenses.length && !db.inventory.length && !db.customers.length && !db.recipes.length;
 
   return (
     <div className="grid gap-4">
@@ -66,7 +67,19 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {(overdue.length > 0 || low.length > 0 || reminders.length > 0) && (
+      {isEmpty && (
+        <section className="rounded-2xl border border-line bg-surface p-6 text-center grid gap-3 justify-items-center" aria-label="Getting started">
+          <div className="text-4xl" aria-hidden="true">🎂</div>
+          <h2 className="text-xl font-extrabold">Your bakery is ready for its first order</h2>
+          <p className="text-muted max-w-md">Nothing has been added yet, so there is nothing to show. Add an order and this page will fill up with today's cakes, money and stock.</p>
+          <div className="flex flex-wrap gap-2 justify-center">
+            <button className="btn btn-primary" onClick={() => ui.open({ kind: 'newOrder' })}><Plus size={20} /> Add your first order</button>
+            <button className="btn" onClick={() => ui.go('inventory')}>Add ingredients</button>
+          </div>
+        </section>
+      )}
+
+      {!isEmpty && (overdue.length > 0 || low.length > 0 || reminders.length > 0) && (
         <Section title="Needs your attention" tone="warn">
           <ul className="grid gap-2">
             {overdue.length > 0 && <li><button className="btn btn-warn w-full justify-start text-left" onClick={() => ui.go('orders', 'unpaid')}><AlertTriangle size={20} /> {overdue.length} overdue payment{overdue.length > 1 ? 's' : ''} · {ugx(overdue.reduce((s, o) => s + balance(o), 0))}</button></li>}
@@ -76,11 +89,12 @@ export default function Dashboard() {
         </Section>
       )}
 
+      {!isEmpty && <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Received today" value={ugx(todaySales)} tone={todaySales > 0 ? 'ok' : undefined} />
         <Stat label="Revenue this month" value={ugx(m.sales)} sub={`${ugx(m.received)} received`} />
         <Stat label="Customers still owe" value={ugx(m.outstanding)} tone={m.outstanding > 0 ? 'warn' : 'ok'} sub={`${owing.length} order${owing.length === 1 ? '' : 's'}`} />
-        <Stat label="Profit this month" value={ugx(m.profit)} sub="delivered sales − spending" />
+        <Stat label="Profit this month" value={ugx(m.profit)} tone={m.profit > 0 ? 'ok' : undefined} sub={m.earned === 0 && m.profit < 0 ? 'no cakes delivered yet this month' : 'delivered sales − spending'} />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
@@ -88,7 +102,7 @@ export default function Dashboard() {
           {todays.length ? <ul className="grid gap-2">{todays.map((o) => <OrderRow key={o.id} o={o} />)}</ul> : <p className="text-muted">Nothing due today.</p>}
         </Section>
         <Section title="Happening now" count={happeningNow.length}>
-          {happeningNow.length ? <ul className="grid gap-2">{happeningNow.map((o) => <OrderRow key={o.id} o={o} flag={o.status === 'Ready' ? 'Ready to go' : 'Due soon'} />)}</ul> : <p className="text-muted">No deliveries on their way right now.</p>}
+          {happeningNow.length ? <ul className="grid gap-2">{happeningNow.map((o) => <OrderRow key={o.id} o={o} flag={o.status === 'ready' ? 'Ready to go' : 'Due soon'} />)}</ul> : <p className="text-muted">No deliveries on their way right now.</p>}
         </Section>
         <Section title="To prepare" count={toPrepare.length} link={() => ui.go('planner')}>
           {toPrepare.length ? <ul className="grid gap-2">{toPrepare.slice(0, 5).map((o) => <OrderRow key={o.id} o={o} />)}</ul> : <p className="text-muted">Everything is prepared. Lovely!</p>}
@@ -114,6 +128,7 @@ export default function Dashboard() {
           {db.activity.length === 0 && <li className="text-muted">Nothing yet - add your first order!</li>}
         </ul>
       </Section>
+      </>}
     </div>
   );
 }

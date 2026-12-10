@@ -38,7 +38,7 @@ export default function Finances() {
             <Stat label="Still owed to you" value={ugx(f.outstanding)} tone={f.outstanding > 0 ? 'warn' : 'ok'} sub="outstanding balances" />
             <Stat label="Spent" value={ugx(f.expenses)} sub="all expenses" />
             <Stat label="Delivered sales" value={ugx(f.earned)} sub="cakes already delivered" />
-            <Stat label="PROFIT" value={ugx(f.profit)} tone={f.profit >= 0 ? 'ok' : 'warn'} sub="delivered sales − spent" />
+            <Stat label="PROFIT" value={ugx(f.profit)} tone={f.profit > 0 ? 'ok' : f.profit < 0 && f.earned > 0 ? 'warn' : undefined} sub={f.profit < 0 && f.earned === 0 ? 'no cakes delivered yet' : 'delivered sales − spent'} />
           </div>
           <p className="card text-sm text-muted">
             <b className="text-ink">Money received is not profit.</b> Deposits are money you hold for cakes not yet delivered. Profit = delivered sales − what you spent. Cash left after spending: <b className="text-ink">{ugx(f.cash)}</b>.
@@ -53,9 +53,9 @@ export default function Finances() {
           </section>
           <section>
             <h2 className="font-extrabold text-lg mb-2">Outstanding balances</h2>
-            {db.orders.filter((o) => o.status !== 'Cancelled' && balance(o) > 0).length === 0 ? <Empty text="Nobody owes you anything 🎉" /> : (
+            {db.orders.filter((o) => o.status !== 'cancelled' && balance(o) > 0).length === 0 ? <Empty text="Nobody owes you anything 🎉" /> : (
               <ul className="grid gap-2">
-                {db.orders.filter((o) => o.status !== 'Cancelled' && balance(o) > 0).sort((a, b) => balance(b) - balance(a)).map((o) => (
+                {db.orders.filter((o) => o.status !== 'cancelled' && balance(o) > 0).sort((a, b) => balance(b) - balance(a)).map((o) => (
                   <li key={o.id}><button className="card !p-3 w-full flex justify-between text-left !bg-warn !border-warnline text-warnink" onClick={() => ui.open({ kind: 'order', id: o.id })}><span><b>{o.customerName}</b><span className="block text-sm">{o.productName} · {niceDate(o.deliveryDate)}</span></span><b>{ugx(balance(o))}</b></button></li>
                 ))}
               </ul>

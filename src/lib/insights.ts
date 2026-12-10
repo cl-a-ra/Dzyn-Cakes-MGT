@@ -7,7 +7,7 @@ export interface Insight { text: string; tone: 'ok' | 'warn' | 'info' }
 export function productStats(db: DB, period: 'month' | 'all' = 'all') {
   const m = new Map<string, { name: string; count: number; revenue: number }>();
   for (const o of db.orders) {
-    if (o.status === 'Cancelled') continue;
+    if (o.status === 'cancelled') continue;
     if (period === 'month' && !inPeriod(o.orderDate, 'month')) continue;
     const e = m.get(o.productName) || { name: o.productName, count: 0, revenue: 0 };
     e.count += o.quantity;
@@ -20,7 +20,7 @@ export function productStats(db: DB, period: 'month' | 'all' = 'all') {
 export function categoryStats(db: DB, period: 'month' | 'all' = 'all') {
   const m = new Map<string, number>();
   for (const o of db.orders) {
-    if (o.status === 'Cancelled') continue;
+    if (o.status === 'cancelled') continue;
     if (period === 'month' && !inPeriod(o.orderDate, 'month')) continue;
     m.set(o.category, (m.get(o.category) || 0) + o.quantity);
   }
@@ -29,13 +29,13 @@ export function categoryStats(db: DB, period: 'month' | 'all' = 'all') {
 
 export function monthlyRevenue(db: DB) {
   const m = new Map<string, number>();
-  for (const o of db.orders) if (o.status !== 'Cancelled') m.set(monthKey(o.orderDate), (m.get(monthKey(o.orderDate)) || 0) + o.totalPrice);
+  for (const o of db.orders) if (o.status !== 'cancelled') m.set(monthKey(o.orderDate), (m.get(monthKey(o.orderDate)) || 0) + o.totalPrice);
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => ({ key: k, label: monthName(k), value: v }));
 }
 
 export function monthlyOrderCounts(db: DB) {
   const m = new Map<string, number>();
-  for (const o of db.orders) if (o.status !== 'Cancelled') m.set(monthKey(o.orderDate), (m.get(monthKey(o.orderDate)) || 0) + 1);
+  for (const o of db.orders) if (o.status !== 'cancelled') m.set(monthKey(o.orderDate), (m.get(monthKey(o.orderDate)) || 0) + 1);
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
 
@@ -57,7 +57,7 @@ export function localInsights(db: DB): Insight[] {
     else out.push({ text: 'Ingredient spending is about the same as last month.', tone: 'info' });
   }
 
-  const unpaid = db.orders.filter((o) => o.status !== 'Cancelled' && balance(o) > 0);
+  const unpaid = db.orders.filter((o) => o.status !== 'cancelled' && balance(o) > 0);
   if (unpaid.length) {
     const sum = unpaid.reduce((s, o) => s + balance(o), 0);
     out.push({ text: `You have ${unpaid.length} unpaid order${unpaid.length > 1 ? 's' : ''} - ${ugx(sum)} still to collect.`, tone: 'warn' });

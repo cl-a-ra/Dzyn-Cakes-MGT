@@ -5,7 +5,8 @@ import { useUI } from '../lib/ui';
 import { Sheet, StatusBadge } from './ui';
 import { balance, findRecipe, paid } from '../lib/calc';
 import { longDate, ugx } from '../lib/format';
-import { ORDER_STATUSES, type OrderStatus } from '../lib/types';
+import type { OrderStatus } from '../lib/types';
+import { pickerStatuses, S_CANCELLED, S_DELIVERED, S_PREPARING, statusName } from '../lib/status';
 import { waLink } from '../lib/receipt';
 
 export function OrderDetail({ id }: { id: string }) {
@@ -20,7 +21,7 @@ export function OrderDetail({ id }: { id: string }) {
 
   const move = (s: OrderStatus) => {
     const r = store.setStatus(o.id, s);
-    ui.toast(s === 'Delivered' ? `Delivered - well done, ${db.settings.ownerName}! 🎉` : r.message, { tone: s === 'Cancelled' ? 'info' : 'ok' });
+    ui.toast(s === S_DELIVERED ? `Delivered - well done, ${db.settings.ownerName}! 🎉` : r.message, { tone: s === S_CANCELLED ? 'info' : 'ok' });
   };
   const pay = (n: number) => {
     if (!(n > 0)) return;
@@ -33,13 +34,14 @@ export function OrderDetail({ id }: { id: string }) {
     ui.close();
     ui.toast('Order moved to the recycle bin', { tone: 'info', action: tid ? { label: 'Undo', run: () => store.restore(tid) } : undefined });
   };
-  const next = ORDER_STATUSES[Math.min(ORDER_STATUSES.indexOf(o.status) + 1, 4)];
+  const flow = pickerStatuses(db.settings, o.status).filter((x) => x.key !== S_CANCELLED);
+  const next = flow[flow.findIndex((x) => x.key === o.status) + 1];
 
   return (
     <Sheet title={`Order ${o.id}`} onClose={ui.close} wide
       footer={<>
-        {o.status !== 'Delivered' && o.status !== 'Cancelled' && (
-          <button className="btn btn-primary flex-1" onClick={() => move(next)}><CheckCircle2 size={20} /> Mark as {next}</button>
+        {o.status !== S_DELIVERED && o.status !== S_CANCELLED && next && (
+          <button className="btn btn-primary flex-1" onClick={() => move(next.key)}><CheckCircle2 size={20} /> Mark as {next.name}</button>
         )}
         <button className="btn flex-1" onClick={() => ui.open({ kind: 'invoice', id: o.id })}><FileText size={20} /> Invoice</button>
         <a className="btn" href={waLink(o, db.settings)} target="_blank" rel="noreferrer" aria-label="Send receipt on WhatsApp"><Share2 size={20} /> WhatsApp</a>
@@ -78,7 +80,7 @@ export function OrderDetail({ id }: { id: string }) {
               {o.payments.map((p) => <li key={p.id}>{longDate(p.date)} · {p.note || 'Payment'} · {ugx(p.amount)}</li>)}
             </ul>
           )}
-          {o.status !== 'Cancelled' && bal > 0 && (
+          {o.status !== S_CANCELLED && bal > 0 && (
             <div className="mt-3 grid gap-2">
               <div className="flex gap-2">
                 <input className="input" type="number" inputMode="numeric" min={0} placeholder="Amount received (UGX)" aria-label="Amount received" value={amt} onChange={(e) => setAmt(e.target.value)} />
@@ -92,12 +94,12 @@ export function OrderDetail({ id }: { id: string }) {
         <div>
           <div className="label">Change status</div>
           <div className="flex flex-wrap gap-2">
-            {ORDER_STATUSES.map((s) => (
-              <button key={s} className={`btn btn-sm ${s === o.status ? 'btn-primary' : ''}`} aria-pressed={s === o.status} onClick={() => s !== o.status && move(s)}>{s}</button>
+            {pickerStatuses(db.settings, o.status).map((s) => (
+              <button key={s.key} className={`btn btn-sm ${s.key === o.status ? 'btn-primary' : ''}`} aria-pressed={s.key === o.status} onClick={() => s.key !== o.status && move(s.key)}>{s.name}</button>
             ))}
           </div>
           <p className="text-xs text-muted mt-2">
-            {o.stockDeducted ? '✓ Stock for this order has already been taken from inventory.' : recipe ? `Moving to "In preparation" will take ingredients for ${recipe.name} from inventory (once).` : 'No recipe linked: stock will not change automatically.'}
+            {o.stockDeducted ? '✓ Stock for this order has already been taken from inventory (cancelling the order puts it back).' : recipe ? `Moving to "${statusName(db.settings, S_PREPARING)}" will take ingredients for ${recipe.name} from inventory (once).` : 'No recipe linked: stock will not change automatically.'}
           </p>
         </div>
 

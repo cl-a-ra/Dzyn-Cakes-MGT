@@ -1,6 +1,8 @@
 import React, { useEffect, useId } from 'react';
 import { X } from 'lucide-react';
 import type { OrderStatus } from '../lib/types';
+import { useStore } from '../lib/store/store';
+import { statusName } from '../lib/status';
 
 export function Sheet({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   useEffect(() => {
@@ -109,10 +111,13 @@ export function Stat({ label, value, tone, sub }: { label: string; value: string
   );
 }
 
-const STATUS_CLS: Record<OrderStatus, string> = {
-  Pending: 'badge', Confirmed: 'badge badge-info', 'In preparation': 'badge badge-primary', Ready: 'badge badge-ok', Delivered: 'badge badge-ok', Cancelled: 'badge badge-warn',
+const STATUS_CLS: Record<string, string> = {
+  pending: 'badge', confirmed: 'badge badge-info', preparing: 'badge badge-primary', ready: 'badge badge-ok', delivered: 'badge badge-ok', cancelled: 'badge badge-warn',
 };
-export const StatusBadge = ({ status }: { status: OrderStatus }) => <span className={STATUS_CLS[status]}>{status}</span>;
+export const StatusBadge = ({ status }: { status: OrderStatus }) => {
+  const { db } = useStore();
+  return <span className={STATUS_CLS[status] || 'badge'}>{statusName(db.settings, status)}</span>;
+};
 
 export function ConfirmDialog({ title, body, yes, onResolve }: { title: string; body: string; yes: string; onResolve: (v: boolean) => void }) {
   return (
