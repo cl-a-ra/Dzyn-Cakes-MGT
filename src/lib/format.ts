@@ -32,7 +32,7 @@ export const monthName = (key: string) => parseISO(key + '-01').toLocaleDateStri
 export function greeting(name: string) {
   const h = new Date().getHours();
   const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  const local = h < 12 ? 'Wasuze otya' : h < 17 ? 'Osiibye otya' : 'Oli otya';
+  const local = h < 12 ? 'Hope you slept well' : h < 17 ? 'Hope your day is going well' : 'Hope you had a lovely day';
   return { hello: `${part}, ${name || 'Mama'}`, local: `${local}! 🌸` };
 }
 

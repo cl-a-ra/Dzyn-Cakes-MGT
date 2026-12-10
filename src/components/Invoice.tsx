@@ -63,7 +63,7 @@ export function InvoiceDoc({ o, s }: { o: Order; s: Settings }) {
         <div className="flex justify-between py-1"><span>Paid</span><span>{ugx(paid(o))}</span></div>
         <div className="flex justify-between py-2 border-t-2 border-black text-lg font-extrabold"><span>Balance due</span><span>{ugx(bal)}</span></div>
       </div>
-      <p className="text-center text-sm mt-6 text-gray-700">Webale nnyo for choosing {s.businessName}! 🌸</p>
+      <p className="text-center text-sm mt-6 text-gray-700">Thank you for choosing {s.businessName}! 🌸</p>
     </div>
   );
 }

@@ -61,7 +61,7 @@ export function localInsights(db: DB): Insight[] {
   if (unpaid.length) {
     const sum = unpaid.reduce((s, o) => s + balance(o), 0);
     out.push({ text: `You have ${unpaid.length} unpaid order${unpaid.length > 1 ? 's' : ''} - ${ugx(sum)} still to collect.`, tone: 'warn' });
-  } else out.push({ text: 'Every order is fully paid. Webale nnyo!', tone: 'ok' });
+  } else out.push({ text: 'Every order is fully paid. Well done!', tone: 'ok' });
 
   const od = db.orders.filter(isOverdue);
   if (od.length) out.push({ text: `${od.length} order${od.length > 1 ? 's are' : ' is'} past the delivery date with money still owed. A gentle reminder call could help.`, tone: 'warn' });

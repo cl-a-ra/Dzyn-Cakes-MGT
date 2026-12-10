@@ -26,7 +26,7 @@ export function OrderDetail({ id }: { id: string }) {
     if (!(n > 0)) return;
     store.addPayment(o.id, n, n >= bal ? 'Balance' : 'Payment');
     setAmt('');
-    ui.toast(n >= bal ? 'Fully paid. Webale nnyo! 🎉' : `Payment of ${ugx(n)} saved`);
+    ui.toast(n >= bal ? 'Fully paid. Thank you! 🎉' : `Payment of ${ugx(n)} saved`);
   };
   const del = () => {
     const tid = store.remove('orders', o.id);
