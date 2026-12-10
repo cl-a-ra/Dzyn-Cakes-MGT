@@ -97,7 +97,7 @@ export default function Dashboard() {
           {upcoming.length ? <ul className="grid gap-2">{upcoming.slice(0, 5).map((o) => <OrderRow key={o.id} o={o} />)}</ul> : <p className="text-muted">No more orders this week yet.</p>}
         </Section>
         <Section title="Customers who owe money" count={owing.length} link={() => ui.go('orders', 'unpaid')}>
-          {owing.length ? <ul className="grid gap-2">{owing.slice(0, 4).map((o) => <OrderRow key={o.id} o={o} flag={isOverdue(o) ? 'Overdue' : undefined} />)}</ul> : <p className="text-muted">Nobody owes you. Webale nnyo!</p>}
+          {owing.length ? <ul className="grid gap-2">{owing.slice(0, 4).map((o) => <OrderRow key={o.id} o={o} flag={isOverdue(o) ? 'Overdue' : undefined} />)}</ul> : <p className="text-muted">Nobody owes you. Well done!</p>}
         </Section>
         <Section title="Low stock" count={low.length} link={() => ui.go('inventory')}>
           {low.length ? (
