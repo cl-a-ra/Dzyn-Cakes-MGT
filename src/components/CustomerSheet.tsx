@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Cake, Phone, Trash2 } from 'lucide-react';
+import { Cake, Phone, Share2, Trash2 } from 'lucide-react';
 import { useStore } from '../lib/store/store';
 import { useUI } from '../lib/ui';
 import { Sheet, StatusBadge } from './ui';
 import { balance, isOpen, paid } from '../lib/calc';
 import { niceDate, ugx } from '../lib/format';
-import { birthdayOfferText, daysToBirthday, waUrl } from '../lib/messages';
+import { birthdayOfferText, customerBalanceText, orderMessage, daysToBirthday, waUrl } from '../lib/messages';
 
 export function CustomerSheet({ id }: { id: string }) {
   const store = useStore();
@@ -59,6 +59,13 @@ export function CustomerSheet({ id }: { id: string }) {
         </div>
         {daysToBirthday(c.birthday) !== undefined && daysToBirthday(c.birthday)! <= 30 && c.phone && (
           <a className="btn btn-primary" target="_blank" rel="noreferrer" href={waUrl(c.phone, birthdayOfferText(c, store.db.settings))}><Cake size={18} /> Send birthday cake offer on WhatsApp ({daysToBirthday(c.birthday) === 0 ? 'today' : `in ${daysToBirthday(c.birthday)} days`})</a>
+        )}
+        {c.phone && (owed > 0 || current.length > 0) && (
+          <div className="grid gap-2">
+            {owed > 0 && <a className="btn" target="_blank" rel="noreferrer" href={waUrl(c.phone, customerBalanceText(c, owed, live.filter((o) => balance(o) > 0).length, store.db.settings))}><Share2 size={18} /> Balance reminder on WhatsApp ({ugx(owed)})</a>}
+            {current[0] && <a className="btn" target="_blank" rel="noreferrer" href={waUrl(c.phone, orderMessage('ready', current[0], store.db.settings))}><Share2 size={18} /> "Cake is ready" for {current[0].productName}</a>}
+            {current[0] && <a className="btn" target="_blank" rel="noreferrer" href={waUrl(c.phone, orderMessage('deliveryDay', current[0], store.db.settings))}><Share2 size={18} /> Delivery-day message for {current[0].productName}</a>}
+          </div>
         )}
         {c.phone && <a className="btn" href={`tel:${c.phone}`}><Phone size={18} /> Call {c.phone}</a>}
         <div>

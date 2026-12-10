@@ -7,7 +7,7 @@ import { balance, findRecipe, paid } from '../lib/calc';
 import { longDate, ugx } from '../lib/format';
 import type { OrderStatus } from '../lib/types';
 import { pickerStatuses, S_CANCELLED, S_DELIVERED, S_PREPARING, statusName } from '../lib/status';
-import { waLink } from '../lib/receipt';
+import { ORDER_MSG_LABEL, orderMessage, waUrl, type OrderMsg } from '../lib/messages';
 
 export function OrderDetail({ id }: { id: string }) {
   const store = useStore();
@@ -44,7 +44,7 @@ export function OrderDetail({ id }: { id: string }) {
           <button className="btn btn-primary flex-1" onClick={() => move(next.key)}><CheckCircle2 size={20} /> Mark as {next.name}</button>
         )}
         <button className="btn flex-1" onClick={() => ui.open({ kind: 'invoice', id: o.id })}><FileText size={20} /> Invoice</button>
-        <a className="btn" href={waLink(o, db.settings)} target="_blank" rel="noreferrer" aria-label="Send receipt on WhatsApp"><Share2 size={20} /> WhatsApp</a>
+        <a className="btn" href={waUrl(o.phone, orderMessage('receipt', o, db.settings))} target="_blank" rel="noreferrer" aria-label="Send receipt on WhatsApp"><Share2 size={20} /> WhatsApp</a>
       </>}>
       <div className="grid gap-4">
         <div>
@@ -90,6 +90,17 @@ export function OrderDetail({ id }: { id: string }) {
             </div>
           )}
         </div>
+
+        {o.phone && (
+          <div>
+            <div className="label">Message {o.customerName} on WhatsApp (one tap)</div>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(ORDER_MSG_LABEL) as OrderMsg[]).map((k) => (
+                <a key={k} className="btn" target="_blank" rel="noreferrer" href={waUrl(o.phone, orderMessage(k, o, db.settings))}><Share2 size={18} /> {ORDER_MSG_LABEL[k]}</a>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div>
           <div className="label">Change status</div>
