@@ -2,7 +2,7 @@
 
 A bakery manager built for **DZYN CAKES MGT** (Kampala, Uganda). It is made for the baker herself, not for customers: big buttons, large readable text, a soft pink and white flat design, dark mode, and everything in UGX.
 
-**Live app:** _Vercel link coming (see "Deploy" below)_
+**Live app:** https://dzyn-cakes-mgt.vercel.app
 
 ## What it does
 
