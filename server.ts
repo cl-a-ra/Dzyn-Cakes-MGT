@@ -128,14 +128,20 @@ Return valid JSON:
 });
 
 async function startServer() {
-  const vite = await createViteServer({
-    server: { middlewareMode: true, hmr: false },
-    appType: 'spa',
-  });
+  if (process.env.NODE_ENV === 'production') {
+    // Serve the built app (npm run build first). SPA fallback to index.html.
+    const dist = path.join(__dirname, 'dist');
+    app.use(express.static(dist));
+    app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true, hmr: false },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
 
-  app.use(vite.middlewares);
-
-  const port = 3000;
+  const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`Dzyn Cakes server running at http://localhost:${port}`);
   });
